@@ -1,0 +1,492 @@
+{% extends "base.html" %}
+
+{% block title %}学生管理 - 宿舍管理系统{% endblock %}
+
+{% block page_title %}学生管理{% endblock %}
+
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">首页</a></li>
+    <li class="breadcrumb-item active">学生管理</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 操作栏 -->
+    <div class="col-12 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex">
+                <input type="text" class="form-control form-control-elegant me-2" id="searchInput" placeholder="搜索学生姓名、学号、学院...">
+                <button class="btn btn-primary btn-raised" onclick="searchStudents()">
+                    <i class="fas fa-search"></i> 搜索
+                </button>
+            </div>
+            <button class="btn btn-primary btn-raised" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                <i class="fas fa-plus"></i> 添加学生
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+            <!-- 学生列表 -->
+            <div class="col-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white border-bottom border-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 font-semibold text-dark">
+                                <i class="fas fa-users text-primary mr-2"></i> 学生列表 
+                                <span class="badge bg-primary ms-2 px-2 py-1 rounded-full" id="studentCount">0</span>
+                            </h5>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="students-table-container">
+                            <div class="table-loading">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">加载中...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<!-- 添加学生模态框 -->
+<div class="modal fade" id="addStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content modal-content-elegant">
+            <div class="modal-header modal-header-elegant">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-plus"></i> 添加学生
+                </h5>
+                <button type="button" class="btn-close btn-close-light" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addStudentForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="student_id" class="form-label">学号 *</label>
+                            <input type="text" class="form-control form-control-elegant" id="student_id" name="student_id" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">姓名 *</label>
+                            <input type="text" class="form-control form-control-elegant" id="name" name="name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="gender" class="form-label">性别 *</label>
+                            <select class="form-control form-control-elegant" id="gender" name="gender" required>
+                                <option value="">请选择</option>
+                                <option value="male">男</option>
+                                <option value="female">女</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="college" class="form-label">学院</label>
+                            <input type="text" class="form-control form-control-elegant" id="college" name="college">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="major" class="form-label">专业</label>
+                            <input type="text" class="form-control form-control-elegant" id="major" name="major">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="grade" class="form-label">年级</label>
+                            <select class="form-control form-control-elegant" id="grade" name="grade">
+                                <option value="大一">大一</option>
+                                <option value="大二">大二</option>
+                                <option value="大三">大三</option>
+                                <option value="大四">大四</option>
+                                <option value="研一">研一</option>
+                                <option value="研二">研二</option>
+                                <option value="研三">研三</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">联系电话</label>
+                            <input type="text" class="form-control form-control-elegant" id="phone" name="phone">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">邮箱</label>
+                            <input type="email" class="form-control form-control-elegant" id="email" name="email">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="emergency_contact" class="form-label">紧急联系人</label>
+                            <input type="text" class="form-control form-control-elegant" id="emergency_contact" name="emergency_contact">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="emergency_phone" class="form-label">紧急联系电话</label>
+                            <input type="text" class="form-control form-control-elegant" id="emergency_phone" name="emergency_phone">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-outline" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary btn-raised">添加学生</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑学生模态框 -->
+<div class="modal fade" id="editStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content modal-content-elegant">
+            <div class="modal-header modal-header-elegant">
+                <h5 class="modal-title">
+                    <i class="fas fa-edit"></i> 编辑学生信息
+                </h5>
+                <button type="button" class="btn-close btn-close-light" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editStudentForm">
+                <div class="modal-body">
+                    <input type="hidden" id="edit_student_id" name="student_id">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_student_id_display" class="form-label">学号 *</label>
+                            <input type="text" class="form-control form-control-elegant form-control-disabled" id="edit_student_id_display" required readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_name" class="form-label">姓名 *</label>
+                            <input type="text" class="form-control form-control-elegant" id="edit_name" name="name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_gender" class="form-label">性别 *</label>
+                            <select class="form-control form-control-elegant" id="edit_gender" name="gender" required>
+                                <option value="">请选择</option>
+                                <option value="male">男</option>
+                                <option value="female">女</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_college" class="form-label">学院</label>
+                            <input type="text" class="form-control form-control-elegant" id="edit_college" name="college">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_major" class="form-label">专业</label>
+                            <input type="text" class="form-control form-control-elegant" id="edit_major" name="major">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_grade" class="form-label">年级</label>
+                            <select class="form-control form-control-elegant" id="edit_grade" name="grade">
+                                <option value="大一">大一</option>
+                                <option value="大二">大二</option>
+                                <option value="大三">大三</option>
+                                <option value="大四">大四</option>
+                                <option value="研一">研一</option>
+                                <option value="研二">研二</option>
+                                <option value="研三">研三</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_phone" class="form-label">联系电话</label>
+                            <input type="text" class="form-control form-control-elegant" id="edit_phone" name="phone">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_email" class="form-label">邮箱</label>
+                            <input type="email" class="form-control form-control-elegant" id="edit_email" name="email">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_emergency_contact" class="form-label">紧急联系人</label>
+                            <input type="text" class="form-control form-control-elegant" id="edit_emergency_contact" name="emergency_contact">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit_emergency_phone" class="form-label">紧急联系电话</label>
+                            <input type="text" class="form-control form-control-elegant" id="edit_emergency_phone" name="emergency_phone">
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label for="edit_status" class="form-label">状态</label>
+                            <select class="form-control form-control-elegant" id="edit_status" name="status">
+                                <option value="active">在校</option>
+                                <option value="graduated">毕业</option>
+                                <option value="transferred">转学</option>
+                                <option value="suspended">休学</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-outline" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary btn-raised">保存修改</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 删除确认模态框 -->
+<div class="modal fade" id="deleteStudentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-trash"></i> 确认删除
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>确定要删除学生 <strong id="deleteStudentName"></strong> 吗？</p>
+                <p class="text-danger">此操作不可撤销！</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDeleteStudent()">删除</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentStudents = [];
+let deleteStudentId = null;
+
+$(document).ready(function() {
+    loadStudents();
+    
+    // 搜索框回车事件
+    $('#searchInput').on('keypress', function(e) {
+        if (e.which === 13) {
+            searchStudents();
+        }
+    });
+    
+    // 添加学生表单提交
+    $('#addStudentForm').on('submit', function(e) {
+        e.preventDefault();
+        addStudent();
+    });
+    
+    // 编辑学生表单提交
+    $('#editStudentForm').on('submit', function(e) {
+        e.preventDefault();
+        updateStudent();
+    });
+});
+
+function loadStudents() {
+    $('#students-table-container').html(`
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">加载中...</span>
+            </div>
+        </div>
+    `);
+    
+    $.ajax({
+        url: '/api/students',
+        method: 'GET',
+        success: function(response) {
+            currentStudents = response.students;
+            displayStudents(response.students);
+            $('#studentCount').text(response.total);
+        },
+        error: function() {
+            $('#students-table-container').html(`
+                <div class="alert alert-danger">加载学生列表失败</div>
+            `);
+        }
+    });
+}
+
+function displayStudents(students) {
+    if (students.length === 0) {
+        $('#students-table-container').html(`
+            <div class="table-empty">
+                <div class="py-5">
+                    <i class="fas fa-user-graduate fa-5x text-muted mb-4"></i>
+                    <h4 class="text-muted font-medium mb-2">暂无学生数据</h4>
+                    <p class="text-secondary">点击"添加学生"按钮开始录入数据</p>
+                </div>
+            </div>
+        `);
+        return;
+    }
+    
+    let tableHtml = `
+        <div class="table-responsive">
+            <table class="table table-hover table-zebra table-animation">
+                <thead>
+                    <tr>
+                        <th class="sortable">学号</th>
+                        <th class="sortable">姓名</th>
+                        <th>性别</th>
+                        <th class="sortable">学院</th>
+                        <th class="sortable">专业</th>
+                        <th>年级</th>
+                        <th>联系电话</th>
+                        <th>状态</th>
+                        <th class="text-center">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+    
+    students.forEach(student => {
+        const statusBadge = getStatusBadge(student.status);
+        const genderText = student.gender === 'male' ? '男' : '女';
+        
+        tableHtml += `
+            <tr>
+                <td class="font-medium">${student.student_id}</td>
+                <td class="font-medium">${student.name}</td>
+                <td>${genderText}</td>
+                <td class="table-text-truncate" title="${student.college || '未填写'}">${student.college || '-'}</td>
+                <td class="table-text-truncate" title="${student.major || '未填写'}">${student.major || '-'}</td>
+                <td>${student.grade || '-'}</td>
+                <td>${student.phone || '-'}</td>
+                <td>${statusBadge}</td>
+                <td class="text-center">
+                    <div class="table-actions">
+                        <button class="btn btn-sm btn-primary" onclick="editStudent(${student.id})" data-toggle="tooltip" title="编辑学生信息">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteStudent(${student.id}, '${student.name}')" data-toggle="tooltip" title="删除学生信息">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tableHtml += `
+                </tbody>
+            </table>
+        </div>
+    `;
+    
+    $('#students-table-container').html(tableHtml);
+}
+
+function getStatusBadge(status) {
+    const badges = {
+        'active': '<span class="table-status-badge bg-success text-white"><i class="fas fa-check-circle"></i> 在校</span>',
+        'graduated': '<span class="table-status-badge bg-secondary text-white"><i class="fas fa-graduation-cap"></i> 毕业</span>',
+        'transferred': '<span class="table-status-badge bg-warning text-dark"><i class="fas fa-exchange-alt"></i> 转学</span>',
+        'suspended': '<span class="table-status-badge bg-danger text-white"><i class="fas fa-pause-circle"></i> 休学</span>'
+    };
+    return badges[status] || '<span class="table-status-badge bg-secondary text-white"><i class="fas fa-question-circle"></i> 未知</span>';
+}
+
+function searchStudents() {
+    const search = $('#searchInput').val().trim();
+    
+    if (search === '') {
+        displayStudents(currentStudents);
+        return;
+    }
+    
+    const filtered = currentStudents.filter(student => 
+        student.name.includes(search) ||
+        student.student_id.includes(search) ||
+        (student.college && student.college.includes(search))
+    );
+    
+    displayStudents(filtered);
+}
+
+function addStudent() {
+    const formData = new FormData($('#addStudentForm')[0]);
+    const data = Object.fromEntries(formData);
+    
+    $.ajax({
+        url: '/api/students',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(response) {
+            $('#addStudentModal').modal('hide');
+            $('#addStudentForm')[0].reset();
+            showAlert('学生添加成功', 'success');
+            loadStudents();
+        },
+        error: function(xhr) {
+            const response = xhr.responseJSON;
+            showAlert(response.error || '添加学生失败', 'danger');
+        }
+    });
+}
+
+function editStudent(id) {
+    const student = currentStudents.find(s => s.id === id);
+    if (!student) return;
+    
+    $('#edit_student_id').val(student.id);
+    $('#edit_student_id_display').val(student.student_id);
+    $('#edit_name').val(student.name);
+    $('#edit_gender').val(student.gender);
+    $('#edit_college').val(student.college || '');
+    $('#edit_major').val(student.major || '');
+    $('#edit_grade').val(student.grade || '大一');
+    $('#edit_phone').val(student.phone || '');
+    $('#edit_email').val(student.email || '');
+    $('#edit_emergency_contact').val(student.emergency_contact || '');
+    $('#edit_emergency_phone').val(student.emergency_phone || '');
+    $('#edit_status').val(student.status);
+    
+    $('#editStudentModal').modal('show');
+}
+
+function updateStudent() {
+    const id = $('#edit_student_id').val();
+    const formData = new FormData($('#editStudentForm')[0]);
+    const data = Object.fromEntries(formData);
+    
+    $.ajax({
+        url: `/api/students/${id}`,
+        method: 'PUT',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(response) {
+            $('#editStudentModal').modal('hide');
+            showAlert('学生信息更新成功', 'success');
+            loadStudents();
+        },
+        error: function(xhr) {
+            const response = xhr.responseJSON;
+            showAlert(response.error || '更新学生信息失败', 'danger');
+        }
+    });
+}
+
+function deleteStudent(id, name) {
+    deleteStudentId = id;
+    $('#deleteStudentName').text(name);
+    $('#deleteStudentModal').modal('show');
+}
+
+function confirmDeleteStudent() {
+    if (!deleteStudentId) return;
+    
+    $.ajax({
+        url: `/api/students/${deleteStudentId}`,
+        method: 'DELETE',
+        success: function(response) {
+            $('#deleteStudentModal').modal('hide');
+            showAlert('学生删除成功', 'success');
+            loadStudents();
+            deleteStudentId = null;
+        },
+        error: function(xhr) {
+            const response = xhr.responseJSON;
+            showAlert(response.error || '删除学生失败', 'danger');
+        }
+    });
+}
+
+function showAlert(message, type) {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    $('#alert-container').html(alertHtml);
+    setTimeout(() => {
+        $('.alert').fadeOut();
+    }, 5000);
+}
+</script>
+{% endblock %}

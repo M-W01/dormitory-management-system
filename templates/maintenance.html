@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+
+{% block title %}维修管理 - 宿舍管理系统{% endblock %}
+
+{% block page_title %}维修管理{% endblock %}
+
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">首页</a></li>
+    <li class="breadcrumb-item active">维修管理</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon"><i class="fas fa-tools text-white"></i></div>
+            <div class="stats-card-value" id="totalMaintenance">0</div>
+            <div class="stats-card-label">维修总数</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);"><i class="fas fa-clock text-white"></i></div>
+            <div class="stats-card-value" id="pendingMaintenance">0</div>
+            <div class="stats-card-label">待处理</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon" style="background: linear-gradient(135deg, #3b82f6, #2563eb);"><i class="fas fa-spinner text-white"></i></div>
+            <div class="stats-card-value" id="inProgressMaintenance">0</div>
+            <div class="stats-card-label">处理中</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon" style="background: linear-gradient(135deg, #10b981, #059669);"><i class="fas fa-check-circle text-white"></i></div>
+            <div class="stats-card-value" id="completedMaintenance">0</div>
+            <div class="stats-card-label">已完成</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex">
+                <select class="form-control me-2" id="statusFilter" style="width: 200px;">
+                    <option value="">全部状态</option>
+                    <option value="reported">已报告</option>
+                    <option value="in_progress">处理中</option>
+                    <option value="completed">已完成</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addMaintenanceModal">
+                <i class="fas fa-plus"></i> 新增维修
+            </button>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-tools"></i> 维修记录列表</h5>
+            </div>
+            <div class="card-body">
+                <div id="maintenance-table-container">
+                    <div class="text-center"><div class="spinner-border" role="status"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 新增维修模态框 -->
+<div class="modal fade" id="addMaintenanceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus-circle"></i> 新增维修报告</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addMaintenanceForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="maintenanceRoom" class="form-label">房间 <span class="text-danger">*</span></label>
+                            <select class="form-control" id="maintenanceRoom" name="room_id" required>
+                                <option value="">请选择房间</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="maintenancePriority" class="form-label">优先级 <span class="text-danger">*</span></label>
+                            <select class="form-control" id="maintenancePriority" name="priority" required>
+                                <option value="low">低</option>
+                                <option value="medium" selected>中</option>
+                                <option value="high">高</option>
+                                <option value="urgent">紧急</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="maintenanceReporter" class="form-label">报修人 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="maintenanceReporter" name="reported_by" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="maintenanceAssignee" class="form-label">指派给</label>
+                            <input type="text" class="form-control" id="maintenanceAssignee" name="assigned_to">
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="maintenanceProblem" class="form-label">问题描述 <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="maintenanceProblem" name="problem_description" rows="3" required></textarea>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="maintenanceNotes" class="form-label">备注</label>
+                            <textarea class="form-control" id="maintenanceNotes" name="notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">提交</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑维修模态框 -->
+<div class="modal fade" id="editMaintenanceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-edit"></i> 编辑维修记录</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editMaintenanceForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editMaintenanceId">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="editMaintenanceStatus" class="form-label">状态</label>
+                            <select class="form-control" id="editMaintenanceStatus" name="status">
+                                <option value="reported">已报告</option>
+                                <option value="in_progress">处理中</option>
+                                <option value="completed">已完成</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="editMaintenancePriority" class="form-label">优先级</label>
+                            <select class="form-control" id="editMaintenancePriority" name="priority">
+                                <option value="low">低</option>
+                                <option value="medium">中</option>
+                                <option value="high">高</option>
+                                <option value="urgent">紧急</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="editMaintenanceAssignee" class="form-label">指派给</label>
+                            <input type="text" class="form-control" id="editMaintenanceAssignee" name="assigned_to">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="editMaintenanceCost" class="form-label">费用</label>
+                            <input type="number" class="form-control" id="editMaintenanceCost" name="cost" step="0.01">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="editMaintenanceCompleteDate" class="form-label">完成日期</label>
+                            <input type="date" class="form-control" id="editMaintenanceCompleteDate" name="completion_date">
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="editMaintenanceNotes" class="form-label">备注</label>
+                            <textarea class="form-control" id="editMaintenanceNotes" name="notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    loadMaintenance();
+    loadRooms();
+
+    $('#addMaintenanceForm').on('submit', function(e) {
+        e.preventDefault();
+        addMaintenance();
+    });
+
+    $('#editMaintenanceForm').on('submit', function(e) {
+        e.preventDefault();
+        updateMaintenance();
+    });
+
+    $('#statusFilter').on('change', function() {
+        loadMaintenance();
+    });
+});
+
+function loadRooms() {
+    $.ajax({
+        url: '/api/rooms',
+        method: 'GET',
+        success: function(rooms) {
+            const select = $('#maintenanceRoom');
+            select.empty().append('<option value="">请选择房间</option>');
+            rooms.forEach(room => {
+                select.append(`<option value="${room.id}">${room.building_name} ${room.room_number}</option>`);
+            });
+        }
+    });
+}
+
+function loadMaintenance() {
+    const status = $('#statusFilter').val();
+    const params = {};
+    if (status) params.status = status;
+
+    $.ajax({
+        url: '/api/maintenance',
+        method: 'GET',
+        data: params,
+        success: function(response) {
+            displayMaintenance(response);
+            updateStats(response);
+        }
+    });
+}
+
+function updateStats(data) {
+    $('#totalMaintenance').text(data.length);
+    $('#pendingMaintenance').text(data.filter(d => d.status === 'reported').length);
+    $('#inProgressMaintenance').text(data.filter(d => d.status === 'in_progress').length);
+    $('#completedMaintenance').text(data.filter(d => d.status === 'completed').length);
+}
+
+function displayMaintenance(records) {
+    if (records.length === 0) {
+        $('#maintenance-table-container').html(`
+            <div class="text-center py-5">
+                <i class="fas fa-tools fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">暂无维修记录</h5>
+            </div>
+        `);
+        return;
+    }
+
+    let html = `<div class="table-responsive"><table class="table table-hover">
+        <thead class="table-dark"><tr>
+            <th>ID</th><th>房间</th><th>问题描述</th><th>优先级</th><th>状态</th>
+            <th>报修人</th><th>指派给</th><th>费用</th><th>操作</th>
+        </tr></thead><tbody>`;
+
+    records.forEach(r => {
+        const roomInfo = r.room || {};
+        const priorityBadge = {
+            'low': '<span class="badge bg-info">低</span>',
+            'medium': '<span class="badge bg-warning">中</span>',
+            'high': '<span class="badge bg-danger">高</span>',
+            'urgent': '<span class="badge bg-dark">紧急</span>'
+        }[r.priority] || r.priority;
+
+        const statusBadge = {
+            'reported': '<span class="badge bg-warning">已报告</span>',
+            'in_progress': '<span class="badge bg-primary">处理中</span>',
+            'completed': '<span class="badge bg-success">已完成</span>'
+        }[r.status] || r.status;
+
+        html += `<tr>
+            <td>${r.id}</td>
+            <td>${roomInfo.building_name || ''} ${roomInfo.room_number || ''}</td>
+            <td>${(r.problem_description || '').substring(0, 30)}...</td>
+            <td>${priorityBadge}</td>
+            <td>${statusBadge}</td>
+            <td>${r.reported_by || '-'}</td>
+            <td>${r.assigned_to || '-'}</td>
+            <td>${r.cost ? '¥' + r.cost : '-'}</td>
+            <td>
+                <div class="table-actions">
+                    <button class="btn btn-sm btn-primary" onclick="editMaintenance(${r.id})" title="编辑"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteMaintenanceRecord(${r.id})" title="删除"><i class="fas fa-trash"></i></button>
+                </div>
+            </td>
+        </tr>`;
+    });
+
+    html += '</tbody></table></div>';
+    $('#maintenance-table-container').html(html);
+}
+
+function addMaintenance() {
+    const data = {
+        room_id: parseInt($('#maintenanceRoom').val()),
+        problem_description: $('#maintenanceProblem').val(),
+        priority: $('#maintenancePriority').val(),
+        reported_by: $('#maintenanceReporter').val(),
+        assigned_to: $('#maintenanceAssignee').val(),
+        notes: $('#maintenanceNotes').val()
+    };
+
+    if (!data.room_id || !data.problem_description || !data.reported_by) {
+        showAlert('请填写必填字段', 'warning');
+        return;
+    }
+
+    $.ajax({
+        url: '/api/maintenance',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function() {
+            $('#addMaintenanceModal').modal('hide');
+            $('#addMaintenanceForm')[0].reset();
+            showAlert('维修报告提交成功', 'success');
+            loadMaintenance();
+        },
+        error: function(xhr) {
+            showAlert(xhr.responseJSON?.error || '提交失败', 'danger');
+        }
+    });
+}
+
+function editMaintenance(id) {
+    $.ajax({
+        url: '/api/maintenance',
+        method: 'GET',
+        success: function(records) {
+            const r = records.find(m => m.id === id);
+            if (!r) return;
+            $('#editMaintenanceId').val(r.id);
+            $('#editMaintenanceStatus').val(r.status);
+            $('#editMaintenancePriority').val(r.priority);
+            $('#editMaintenanceAssignee').val(r.assigned_to || '');
+            $('#editMaintenanceCost').val(r.cost || '');
+            $('#editMaintenanceCompleteDate').val(r.completion_date || '');
+            $('#editMaintenanceNotes').val(r.notes || '');
+            $('#editMaintenanceModal').modal('show');
+        }
+    });
+}
+
+function updateMaintenance() {
+    const id = $('#editMaintenanceId').val();
+    const data = {
+        status: $('#editMaintenanceStatus').val(),
+        priority: $('#editMaintenancePriority').val(),
+        assigned_to: $('#editMaintenanceAssignee').val(),
+        cost: $('#editMaintenanceCost').val() || null,
+        completion_date: $('#editMaintenanceCompleteDate').val() || null,
+        notes: $('#editMaintenanceNotes').val()
+    };
+
+    $.ajax({
+        url: `/api/maintenance/${id}`,
+        method: 'PUT',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function() {
+            $('#editMaintenanceModal').modal('hide');
+            showAlert('维修记录更新成功', 'success');
+            loadMaintenance();
+        },
+        error: function(xhr) {
+            showAlert(xhr.responseJSON?.error || '更新失败', 'danger');
+        }
+    });
+}
+
+function deleteMaintenanceRecord(id) {
+    if (!confirm('确定要删除这条维修记录吗？')) return;
+    $.ajax({
+        url: `/api/maintenance/${id}`,
+        method: 'DELETE',
+        success: function() {
+            showAlert('维修记录删除成功', 'success');
+            loadMaintenance();
+        },
+        error: function(xhr) {
+            showAlert(xhr.responseJSON?.error || '删除失败', 'danger');
+        }
+    });
+}
+
+function showAlert(message, type) {
+    const html = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+    $('#alert-container').html(html);
+    setTimeout(() => { $('.alert').fadeOut(); }, 5000);
+}
+</script>
+{% endblock %}

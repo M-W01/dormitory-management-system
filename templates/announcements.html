@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+
+{% block title %}公告管理 - 宿舍管理系统{% endblock %}
+
+{% block page_title %}公告管理{% endblock %}
+
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">首页</a></li>
+    <li class="breadcrumb-item active">公告管理</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon"><i class="fas fa-bullhorn text-white"></i></div>
+            <div class="stats-card-value" id="totalAnnouncements">0</div>
+            <div class="stats-card-label">公告总数</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon" style="background: linear-gradient(135deg, #10b981, #059669);"><i class="fas fa-check-circle text-white"></i></div>
+            <div class="stats-card-value" id="publishedAnnouncements">0</div>
+            <div class="stats-card-label">已发布</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);"><i class="fas fa-edit text-white"></i></div>
+            <div class="stats-card-value" id="draftAnnouncements">0</div>
+            <div class="stats-card-label">草稿</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon" style="background: linear-gradient(135deg, #6b7280, #4b5563);"><i class="fas fa-archive text-white"></i></div>
+            <div class="stats-card-value" id="archivedAnnouncements">0</div>
+            <div class="stats-card-label">已归档</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex">
+                <select class="form-control me-2" id="statusFilter" style="width: 200px;">
+                    <option value="">全部状态</option>
+                    <option value="published">已发布</option>
+                    <option value="draft">草稿</option>
+                    <option value="archived">已归档</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAnnouncementModal">
+                <i class="fas fa-plus"></i> 新增公告
+            </button>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bullhorn"></i> 公告列表</h5>
+            </div>
+            <div class="card-body">
+                <div id="announcements-table-container">
+                    <div class="text-center"><div class="spinner-border" role="status"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 新增公告模态框 -->
+<div class="modal fade" id="addAnnouncementModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus-circle"></i> 新增公告</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addAnnouncementForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="announcementTitle" class="form-label">标题 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="announcementTitle" name="title" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="announcementType" class="form-label">类型</label>
+                            <select class="form-control" id="announcementType" name="type">
+                                <option value="general">普通</option>
+                                <option value="urgent">紧急</option>
+                                <option value="maintenance">维修</option>
+                                <option value="event">活动</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="announcementPriority" class="form-label">优先级</label>
+                            <select class="form-control" id="announcementPriority" name="priority">
+                                <option value="low">低</option>
+                                <option value="medium" selected>中</option>
+                                <option value="high">高</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="announcementTarget" class="form-label">目标受众</label>
+                            <select class="form-control" id="announcementTarget" name="target_audience">
+                                <option value="all">所有人</option>
+                                <option value="students">学生</option>
+                                <option value="administrators">管理员</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="announcementStatus" class="form-label">状态</label>
+                            <select class="form-control" id="announcementStatus" name="status">
+                                <option value="draft">草稿</option>
+                                <option value="published">发布</option>
+                            </select>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="announcementContent" class="form-label">内容 <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="announcementContent" name="content" rows="5" required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">提交</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑公告模态框 -->
+<div class="modal fade" id="editAnnouncementModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-edit"></i> 编辑公告</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editAnnouncementForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editAnnouncementId">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="editAnnouncementTitle" class="form-label">标题 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editAnnouncementTitle" name="title" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="editAnnouncementType" class="form-label">类型</label>
+                            <select class="form-control" id="editAnnouncementType" name="type">
+                                <option value="general">普通</option>
+                                <option value="urgent">紧急</option>
+                                <option value="maintenance">维修</option>
+                                <option value="event">活动</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="editAnnouncementPriority" class="form-label">优先级</label>
+                            <select class="form-control" id="editAnnouncementPriority" name="priority">
+                                <option value="low">低</option>
+                                <option value="medium">中</option>
+                                <option value="high">高</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="editAnnouncementTarget" class="form-label">目标受众</label>
+                            <select class="form-control" id="editAnnouncementTarget" name="target_audience">
+                                <option value="all">所有人</option>
+                                <option value="students">学生</option>
+                                <option value="administrators">管理员</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="editAnnouncementStatus" class="form-label">状态</label>
+                            <select class="form-control" id="editAnnouncementStatus" name="status">
+                                <option value="draft">草稿</option>
+                                <option value="published">发布</option>
+                                <option value="archived">归档</option>
+                            </select>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="editAnnouncementContent" class="form-label">内容 <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="editAnnouncementContent" name="content" rows="5" required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    loadAnnouncements();
+
+    $('#addAnnouncementForm').on('submit', function(e) {
+        e.preventDefault();
+        addAnnouncement();
+    });
+
+    $('#editAnnouncementForm').on('submit', function(e) {
+        e.preventDefault();
+        updateAnnouncement();
+    });
+
+    $('#statusFilter').on('change', function() {
+        loadAnnouncements();
+    });
+});
+
+function loadAnnouncements() {
+    const status = $('#statusFilter').val();
+    const params = {};
+    if (status) params.status = status;
+
+    $.ajax({
+        url: '/api/announcements',
+        method: 'GET',
+        data: params,
+        success: function(response) {
+            displayAnnouncements(response);
+            updateStats(response);
+        }
+    });
+}
+
+function updateStats(data) {
+    $('#totalAnnouncements').text(data.length);
+    $('#publishedAnnouncements').text(data.filter(d => d.status === 'published').length);
+    $('#draftAnnouncements').text(data.filter(d => d.status === 'draft').length);
+    $('#archivedAnnouncements').text(data.filter(d => d.status === 'archived').length);
+}
+
+function displayAnnouncements(announcements) {
+    if (announcements.length === 0) {
+        $('#announcements-table-container').html(`
+            <div class="text-center py-5">
+                <i class="fas fa-bullhorn fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">暂无公告</h5>
+            </div>
+        `);
+        return;
+    }
+
+    const typeNames = {
+        'general': '普通', 'urgent': '紧急', 'maintenance': '维修', 'event': '活动'
+    };
+    const statusBadges = {
+        'published': '<span class="badge bg-success">已发布</span>',
+        'draft': '<span class="badge bg-warning">草稿</span>',
+        'archived': '<span class="badge bg-secondary">已归档</span>'
+    };
+
+    let html = `<div class="table-responsive"><table class="table table-hover">
+        <thead class="table-dark"><tr>
+            <th>标题</th><th>类型</th><th>内容</th><th>发布人</th>
+            <th>发布日期</th><th>状态</th><th>操作</th>
+        </tr></thead><tbody>`;
+
+    announcements.forEach(a => {
+        html += `<tr>
+            <td><strong>${a.title}</strong></td>
+            <td>${typeNames[a.type] || a.type}</td>
+            <td>${(a.content || '').substring(0, 40)}...</td>
+            <td>${a.created_by || '-'}</td>
+            <td>${a.published_at ? a.published_at.substring(0, 10) : '-'}</td>
+            <td>${statusBadges[a.status] || a.status}</td>
+            <td>
+                <div class="table-actions">
+                    <button class="btn btn-sm btn-primary" onclick="editAnnouncement(${a.id})" title="编辑"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteAnnouncementRecord(${a.id})" title="删除"><i class="fas fa-trash"></i></button>
+                </div>
+            </td>
+        </tr>`;
+    });
+
+    html += '</tbody></table></div>';
+    $('#announcements-table-container').html(html);
+}
+
+function addAnnouncement() {
+    const data = {
+        title: $('#announcementTitle').val(),
+        content: $('#announcementContent').val(),
+        type: $('#announcementType').val(),
+        priority: $('#announcementPriority').val(),
+        target_audience: $('#announcementTarget').val(),
+        created_by: '管理员',
+        status: $('#announcementStatus').val()
+    };
+
+    if (!data.title || !data.content) {
+        showAlert('请填写标题和内容', 'warning');
+        return;
+    }
+
+    $.ajax({
+        url: '/api/announcements',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function() {
+            $('#addAnnouncementModal').modal('hide');
+            $('#addAnnouncementForm')[0].reset();
+            showAlert('公告添加成功', 'success');
+            loadAnnouncements();
+        },
+        error: function(xhr) {
+            showAlert(xhr.responseJSON?.error || '添加失败', 'danger');
+        }
+    });
+}
+
+function editAnnouncement(id) {
+    $.ajax({
+        url: '/api/announcements',
+        method: 'GET',
+        success: function(records) {
+            const a = records.find(r => r.id === id);
+            if (!a) return;
+            $('#editAnnouncementId').val(a.id);
+            $('#editAnnouncementTitle').val(a.title);
+            $('#editAnnouncementContent').val(a.content);
+            $('#editAnnouncementType').val(a.type);
+            $('#editAnnouncementPriority').val(a.priority);
+            $('#editAnnouncementTarget').val(a.target_audience);
+            $('#editAnnouncementStatus').val(a.status);
+            $('#editAnnouncementModal').modal('show');
+        }
+    });
+}
+
+function updateAnnouncement() {
+    const id = $('#editAnnouncementId').val();
+    const data = {
+        title: $('#editAnnouncementTitle').val(),
+        content: $('#editAnnouncementContent').val(),
+        type: $('#editAnnouncementType').val(),
+        priority: $('#editAnnouncementPriority').val(),
+        target_audience: $('#editAnnouncementTarget').val(),
+        status: $('#editAnnouncementStatus').val()
+    };
+
+    $.ajax({
+        url: `/api/announcements/${id}`,
+        method: 'PUT',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function() {
+            $('#editAnnouncementModal').modal('hide');
+            showAlert('公告更新成功', 'success');
+            loadAnnouncements();
+        },
+        error: function(xhr) {
+            showAlert(xhr.responseJSON?.error || '更新失败', 'danger');
+        }
+    });
+}
+
+function deleteAnnouncementRecord(id) {
+    if (!confirm('确定要删除这条公告吗？')) return;
+    $.ajax({
+        url: `/api/announcements/${id}`,
+        method: 'DELETE',
+        success: function() {
+            showAlert('公告删除成功', 'success');
+            loadAnnouncements();
+        },
+        error: function(xhr) {
+            showAlert(xhr.responseJSON?.error || '删除失败', 'danger');
+        }
+    });
+}
+
+function showAlert(message, type) {
+    const html = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+    $('#alert-container').html(html);
+    setTimeout(() => { $('.alert').fadeOut(); }, 5000);
+}
+</script>
+{% endblock %}

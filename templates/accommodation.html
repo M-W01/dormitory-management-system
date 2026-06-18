@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block title %}住宿管理 - 宿舍管理系统{% endblock %}
+
+{% block page_title %}住宿管理{% endblock %}
+
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">首页</a></li>
+    <li class="breadcrumb-item active">住宿管理</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 办理入住 -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bed"></i> 办理入住
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="checkinForm">
+                    <div class="mb-3">
+                        <label for="student_select" class="form-label">选择学生</label>
+                        <select class="form-control" id="student_select" name="student_id" required>
+                            <option value="">请选择学生</option>
+                            {% for student in students %}
+                            <option value="{{ student.id }}">{{ student.name }} ({{ student.student_id }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="room_select" class="form-label">选择房间</label>
+                        <select class="form-control" id="room_select" name="room_id" required>
+                            <option value="">请选择房间</option>
+                            {% for room in rooms %}
+                            <option value="{{ room.id }}">
+                                {{ room.building.building_name }} {{ room.room_number }} 
+                                ({{ room.current_occupancy }}/{{ room.capacity }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="checkin_date" class="form-label">入住日期</label>
+                        <input type="date" class="form-control" id="checkin_date" name="check_in_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="checkin_notes" class="form-label">备注</label>
+                        <textarea class="form-control" id="checkin_notes" name="notes" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-check"></i> 办理入住
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 办理退房 -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-door-open"></i> 办理退房
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="checkoutForm">
+                    <div class="mb-3">
+                        <label for="accommodation_select" class="form-label">选择住宿记录</label>
+                        <select class="form-control" id="accommodation_select" name="accommodation_id" required>
+                            <option value="">请选择住宿记录</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="checkout_date" class="form-label">退房日期</label>
+                        <input type="date" class="form-control" id="checkout_date" name="check_out_date" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="fas fa-sign-out-alt"></i> 办理退房
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 当前住宿列表 -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list"></i> 当前住宿列表
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="accommodations-table-container">
+                    <div class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">加载中...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    loadAccommodations();
+    loadCurrentAccommodations();
+    
+    // 设置默认日期为今天
+    const today = new Date().toISOString().split('T')[0];
+    $('#checkin_date').val(today);
+    $('#checkout_date').val(today);
+    
+    // 办理入住表单提交
+    $('#checkinForm').on('submit', function(e) {
+        e.preventDefault();
+        checkin();
+    });
+    
+    // 办理退房表单提交
+    $('#checkoutForm').on('submit', function(e) {
+        e.preventDefault();
+        checkout();
+    });
+});
+
+function loadAccommodations() {
+    $.ajax({
+        url: '/api/accommodations?status=current',
+        method: 'GET',
+        success: function(response) {
+            const select = $('#accommodation_select');
+            select.empty().append('<option value="">请选择住宿记录</option>');
+            
+            response.forEach(acc => {
+                select.append(`
+                    <option value="${acc.id}">
+                        ${acc.student_name} - ${acc.room_info.building_name} ${acc.room_info.room_number}
+                    </option>
+                `);
+            });
+        }
+    });
+}
+
+function loadCurrentAccommodations() {
+    $.ajax({
+        url: '/api/accommodations?status=current',
+        method: 'GET',
+        success: function(response) {
+            displayAccommodations(response);
+        }
+    });
+}
+
+function displayAccommodations(accommodations) {
+    if (accommodations.length === 0) {
+        $('#accommodations-table-container').html(`
+            <div class="text-center py-5">
+                <i class="fas fa-bed fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">暂无住宿记录</h5>
+            </div>
+        `);
+        return;
+    }
+    
+    let tableHtml = `
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>学生</th>
+                        <th>房间</th>
+                        <th>入住日期</th>
+                        <th>入住时长</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+    
+    accommodations.forEach(acc => {
+        const checkinDate = new Date(acc.check_in_date);
+        const today = new Date();
+        const daysDiff = Math.floor((today - checkinDate) / (1000 * 60 * 60 * 24));
+        
+        tableHtml += `
+            <tr>
+                <td>
+                    <strong>${acc.student_name}</strong><br>
+                    <small class="text-muted">${acc.student_id}</small>
+                </td>
+                <td>
+                    ${acc.room_info.building_name}<br>
+                    <small class="text-muted">${acc.room_info.room_number}</small>
+                </td>
+                <td>${acc.check_in_date}</td>
+                <td>
+                    <span class="badge bg-info">${daysDiff} 天</span>
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick="prepareCheckout(${acc.id})">
+                        <i class="fas fa-sign-out-alt"></i> 退房
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tableHtml += `
+                </tbody>
+            </table>
+        </div>
+    `;
+    
+    $('#accommodations-table-container').html(tableHtml);
+}
+
+function checkin() {
+    const formData = new FormData($('#checkinForm')[0]);
+    const data = Object.fromEntries(formData);
+    
+    $.ajax({
+        url: '/api/accommodations/checkin',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(response) {
+            $('#checkinForm')[0].reset();
+            $('#checkin_date').val(new Date().toISOString().split('T')[0]);
+            showAlert('入住办理成功', 'success');
+            loadAccommodations();
+            loadCurrentAccommodations();
+            // 刷新页面以更新所有统计数据
+            setTimeout(function() {
+                location.reload();
+            }, 1500);
+        },
+        error: function(xhr) {
+            const response = xhr.responseJSON;
+            showAlert(response.error || '入住办理失败', 'danger');
+        }
+    });
+}
+
+function checkout() {
+    const accommodationId = $('#accommodation_select').val();
+    const checkOutDate = $('#checkout_date').val();
+    
+    if (!accommodationId) {
+        showAlert('请选择住宿记录', 'warning');
+        return;
+    }
+    
+    $.ajax({
+        url: `/api/accommodations/${accommodationId}/checkout`,
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ check_out_date: checkOutDate }),
+        success: function(response) {
+            $('#checkoutForm')[0].reset();
+            $('#checkout_date').val(new Date().toISOString().split('T')[0]);
+            showAlert('退房办理成功', 'success');
+            loadAccommodations();
+            loadCurrentAccommodations();
+            // 刷新页面以更新所有统计数据
+            setTimeout(function() {
+                location.reload();
+            }, 1500);
+        },
+        error: function(xhr) {
+            const response = xhr.responseJSON;
+            showAlert(response.error || '退房办理失败', 'danger');
+        }
+    });
+}
+
+function prepareCheckout(accommodationId) {
+    $('#accommodation_select').val(accommodationId);
+    $('#checkout_date').val(new Date().toISOString().split('T')[0]);
+    
+    // 滚动到退房表单
+    $('html, body').animate({
+        scrollTop: $('#checkoutForm').offset().top - 100
+    }, 500);
+}
+
+function showAlert(message, type) {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    $('#alert-container').html(alertHtml);
+    setTimeout(() => {
+        $('.alert').fadeOut();
+    }, 5000);
+}
+</script>
+{% endblock %}

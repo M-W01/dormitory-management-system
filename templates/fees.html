@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block title %}费用管理 - 宿舍管理系统{% endblock %}
+
+{% block page_title %}费用管理{% endblock %}
+
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">首页</a></li>
+    <li class="breadcrumb-item active">费用管理</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon"><i class="fas fa-money-bill text-white"></i></div>
+            <div class="stats-card-value" id="totalFees">0</div>
+            <div class="stats-card-label">费用总数</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);"><i class="fas fa-clock text-white"></i></div>
+            <div class="stats-card-value" id="pendingFees">0</div>
+            <div class="stats-card-label">待缴费</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon" style="background: linear-gradient(135deg, #10b981, #059669);"><i class="fas fa-check-circle text-white"></i></div>
+            <div class="stats-card-value" id="paidFees">0</div>
+            <div class="stats-card-label">已缴费</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);"><i class="fas fa-exclamation-circle text-white"></i></div>
+            <div class="stats-card-value" id="overdueFees">0</div>
+            <div class="stats-card-label">已逾期</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex">
+                <select class="form-control me-2" id="statusFilter" style="width: 200px;">
+                    <option value="">全部状态</option>
+                    <option value="pending">待缴费</option>
+                    <option value="paid">已缴费</option>
+                    <option value="overdue">已逾期</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addFeeModal">
+                <i class="fas fa-plus"></i> 新增费用
+            </button>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-list"></i> 费用列表</h5>
+            </div>
+            <div class="card-body">
+                <div id="fees-table-container">
+                    <div class="text-center"><div class="spinner-border" role="status"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 新增费用模态框 -->
+<div class="modal fade" id="addFeeModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus-circle"></i> 新增费用记录</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addFeeForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="feeStudent" class="form-label">学生 <span class="text-danger">*</span></label>
+                            <select class="form-control" id="feeStudent" name="student_id" required>
+                                <option value="">请选择学生</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="feeType" class="form-label">费用类型 <span class="text-danger">*</span></label>
+                            <select class="form-control" id="feeType" name="fee_type" required>
+                                <option value="">请选择类型</option>
+                                <option value="accommodation">住宿费</option>
+                                <option value="utility">水电费</option>
+                                <option value="security">押金</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="feeAmount" class="form-label">金额 <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="feeAmount" name="amount" step="0.01" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="feeDueDate" class="form-label">截止日期 <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="feeDueDate" name="due_date" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="feePaymentMethod" class="form-label">缴费方式</label>
+                            <select class="form-control" id="feePaymentMethod" name="payment_method">
+                                <option value="">请选择</option>
+                                <option value="cash">现金</option>
+                                <option value="card">刷卡</option>
+                                <option value="transfer">转账</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="feeRemarks" class="form-label">备注</label>
+                            <textarea class="form-control" id="feeRemarks" name="remarks" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">提交</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    loadFees();
+    loadStudents();
+
+    $('#addFeeForm').on('submit', function(e) {
+        e.preventDefault();
+        addFee();
+    });
+
+    $('#statusFilter').on('change', function() {
+        loadFees();
+    });
+});
+
+function loadStudents() {
+    $.ajax({
+        url: '/api/students',
+        method: 'GET',
+        success: function(response) {
+            const students = response.students || response;
+            const select = $('#feeStudent');
+            select.empty().append('<option value="">请选择学生</option>');
+            students.forEach(s => {
+                select.append(`<option value="${s.id}">${s.name} (${s.student_id})</option>`);
+            });
+        }
+    });
+}
+
+function loadFees() {
+    const status = $('#statusFilter').val();
+    const params = {};
+    if (status) params.status = status;
+
+    $.ajax({
+        url: '/api/fees',
+        method: 'GET',
+        data: params,
+        success: function(response) {
+            displayFees(response);
+            updateStats(response);
+        }
+    });
+}
+
+function updateStats(data) {
+    $('#totalFees').text(data.length);
+    $('#pendingFees').text(data.filter(d => d.status === 'pending').length);
+    $('#paidFees').text(data.filter(d => d.status === 'paid').length);
+    $('#overdueFees').text(data.filter(d => d.status === 'overdue').length);
+}
+
+function displayFees(fees) {
+    if (fees.length === 0) {
+        $('#fees-table-container').html(`
+            <div class="text-center py-5">
+                <i class="fas fa-money-bill fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">暂无费用记录</h5>
+            </div>
+        `);
+        return;
+    }
+
+    const feeTypeNames = {
+        'accommodation': '住宿费',
+        'utility': '水电费',
+        'security': '押金',
+        'other': '其他'
+    };
+
+    let html = `<div class="table-responsive"><table class="table table-hover">
+        <thead class="table-dark"><tr>
+            <th>学生</th><th>费用类型</th><th>金额</th><th>截止日期</th>
+            <th>缴费日期</th><th>缴费方式</th><th>状态</th><th>操作</th>
+        </tr></thead><tbody>`;
+
+    fees.forEach(f => {
+        const studentInfo = f.student || {};
+        const statusBadge = {
+            'pending': '<span class="badge bg-warning">待缴费</span>',
+            'paid': '<span class="badge bg-success">已缴费</span>',
+            'overdue': '<span class="badge bg-danger">已逾期</span>'
+        }[f.status] || f.status;
+
+        html += `<tr>
+            <td><strong>${studentInfo.name || '-'}</strong><br><small class="text-muted">${studentInfo.student_id || ''}</small></td>
+            <td>${feeTypeNames[f.fee_type] || f.fee_type}</td>
+            <td><strong>¥${f.amount.toFixed(2)}</strong></td>
+            <td>${f.due_date}</td>
+            <td>${f.paid_date || '-'}</td>
+            <td>${f.payment_method || '-'}</td>
+            <td>${statusBadge}</td>
+            <td>
+                <div class="table-actions">
+                    ${f.status !== 'paid' ? `<button class="btn btn-sm btn-success" onclick="payFee(${f.id})" title="缴费"><i class="fas fa-check"></i></button>` : ''}
+                    <button class="btn btn-sm btn-danger" onclick="deleteFeeRecord(${f.id})" title="删除"><i class="fas fa-trash"></i></button>
+                </div>
+            </td>
+        </tr>`;
+    });
+
+    html += '</tbody></table></div>';
+    $('#fees-table-container').html(html);
+}
+
+function addFee() {
+    const data = {
+        student_id: parseInt($('#feeStudent').val()),
+        fee_type: $('#feeType').val(),
+        amount: parseFloat($('#feeAmount').val()),
+        due_date: $('#feeDueDate').val(),
+        payment_method: $('#feePaymentMethod').val(),
+        remarks: $('#feeRemarks').val()
+    };
+
+    if (!data.student_id || !data.fee_type || !data.amount || !data.due_date) {
+        showAlert('请填写必填字段', 'warning');
+        return;
+    }
+
+    $.ajax({
+        url: '/api/fees',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function() {
+            $('#addFeeModal').modal('hide');
+            $('#addFeeForm')[0].reset();
+            showAlert('费用记录添加成功', 'success');
+            loadFees();
+        },
+        error: function(xhr) {
+            showAlert(xhr.responseJSON?.error || '添加失败', 'danger');
+        }
+    });
+}
+
+function payFee(id) {
+    if (!confirm('确认该费用已缴费？')) return;
+
+    $.ajax({
+        url: `/api/fees/${id}/pay`,
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ payment_method: 'cash' }),
+        success: function() {
+            showAlert('缴费成功', 'success');
+            loadFees();
+        },
+        error: function(xhr) {
+            showAlert(xhr.responseJSON?.error || '缴费失败', 'danger');
+        }
+    });
+}
+
+function deleteFeeRecord(id) {
+    if (!confirm('确定要删除这条费用记录吗？')) return;
+    $.ajax({
+        url: `/api/fees/${id}`,
+        method: 'DELETE',
+        success: function() {
+            showAlert('费用记录删除成功', 'success');
+            loadFees();
+        },
+        error: function(xhr) {
+            showAlert(xhr.responseJSON?.error || '删除失败', 'danger');
+        }
+    });
+}
+
+function showAlert(message, type) {
+    const html = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+    $('#alert-container').html(html);
+    setTimeout(() => { $('.alert').fadeOut(); }, 5000);
+}
+</script>
+{% endblock %}

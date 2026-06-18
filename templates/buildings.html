@@ -1,0 +1,567 @@
+{% extends "base.html" %}
+
+{% block title %}宿舍楼管理 - 宿舍管理系统{% endblock %}
+
+{% block page_icon %}<i class="fas fa-building text-primary mr-3"></i>{% endblock %}
+{% block page_title %}宿舍楼管理{% endblock %}
+
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">首页</a></li>
+    <li class="breadcrumb-item active">宿舍楼管理</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 统计卡片 -->
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-header">
+                <div class="stats-card-body">
+                    <h3 id="totalBuildings">0</h3>
+                    <p>宿舍楼总数</p>
+                </div>
+                <div class="stats-card-icon">
+                    <i class="fas fa-building text-white"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-header">
+                <div class="stats-card-body">
+                    <h3 id="totalRooms">0</h3>
+                    <p>房间总数</p>
+                </div>
+                <div class="stats-card-icon" style="background: linear-gradient(135deg, var(--success-color) 0%, var(--success-dark) 100%);">
+                    <i class="fas fa-door-open text-white"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-header">
+                <div class="stats-card-body">
+                    <h3 id="totalStudents">0</h3>
+                    <p>入住人数</p>
+                </div>
+                <div class="stats-card-icon" style="background: linear-gradient(135deg, var(--warning-color) 0%, var(--warning-dark) 100%);">
+                    <i class="fas fa-user-graduate text-white"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-header">
+                <div class="stats-card-body">
+                    <h3 id="availableRooms">0</h3>
+                    <p>可用房间数</p>
+                </div>
+                <div class="stats-card-icon" style="background: linear-gradient(135deg, var(--info-color) 0%, var(--info-dark) 100%);">
+                    <i class="fas fa-bed text-white"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 宿舍楼列表 -->
+    <div class="col-12">
+        <div class="card shadow-md mb-6 rounded-xl overflow-hidden">
+            <div class="card-header bg-white border-bottom border-gray-200 py-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="text-lg font-semibold text-gray-800">
+                        <i class="fas fa-building"></i> 宿舍楼列表
+                    </h6>
+                    <div class="d-flex gap-3">
+                        <div class="relative">
+                            <input type="text" class="form-control" placeholder="搜索宿舍楼..." id="searchInput" style="padding-left: 2.5rem; width: 300px;">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBuildingModal">
+                            <i class="fas fa-plus mr-2"></i> 新增宿舍楼
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="buildings-table-container">
+                    <div class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">加载中...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 新增宿舍楼模态框 -->
+<div class="modal fade" id="addBuildingModal" tabindex="-1" role="dialog" aria-labelledby="addBuildingModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content rounded-xl shadow-lg border-0 overflow-hidden">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="addBuildingModalLabel">
+                    <i class="fas fa-building mr-2"></i>新增宿舍楼
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close">
+                </button>
+            </div>
+            <form id="addBuildingForm">
+                <div class="modal-body p-5">
+                    <div class="mb-3">
+                        <label for="buildingName" class="form-label">宿舍楼名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="buildingName" name="building_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="buildingNumber" class="form-label">宿舍楼编号 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="buildingNumber" name="building_number" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="buildingAddress" class="form-label">地址 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="buildingAddress" name="address" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="buildingPhone" class="form-label">联系电话</label>
+                        <input type="tel" class="form-control" id="buildingPhone" name="phone">
+                    </div>
+                    <div class="mb-3">
+                        <label for="buildingFloors" class="form-label">楼层数</label>
+                        <input type="number" class="form-control" id="buildingFloors" name="floors" min="1" value="1">
+                    </div>
+                    <div class="mb-3">
+                        <label for="buildingDescription" class="form-label">描述</label>
+                        <textarea class="form-control" id="buildingDescription" name="description" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-gray-50 border-t border-gray-200 p-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary" form="addBuildingForm">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑宿舍楼模态框 -->
+<div class="modal fade" id="editBuildingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑宿舍楼</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editBuildingForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editBuildingId" name="id">
+                    <div class="mb-3">
+                        <label for="editBuildingName" class="form-label">宿舍楼名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="editBuildingName" name="building_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editBuildingNumber" class="form-label">宿舍楼编号 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="editBuildingNumber" name="building_number" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editBuildingAddress" class="form-label">地址 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="editBuildingAddress" name="address" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editBuildingPhone" class="form-label">联系电话</label>
+                        <input type="tel" class="form-control" id="editBuildingPhone" name="phone">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editBuildingFloors" class="form-label">楼层数</label>
+                        <input type="number" class="form-control" id="editBuildingFloors" name="floors" min="1">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editBuildingDescription" class="form-label">描述</label>
+                        <textarea class="form-control" id="editBuildingDescription" name="description" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 显示提示信息的函数
+function showAlert(message, type) {
+    const alertContainer = document.getElementById('alert-container') || document.createElement('div');
+    alertContainer.id = 'alert-container';
+    alertContainer.className = 'fixed top-5 right-5 z-50';
+    
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.role = 'alert';
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    `;
+    
+    alertContainer.appendChild(alertDiv);
+    document.body.appendChild(alertContainer);
+    
+    // 5秒后自动关闭
+    setTimeout(() => {
+        alertDiv.classList.remove('show');
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 300);
+    }, 5000);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadBuildings();
+    // 更新统计数据
+     fetch('/api/buildings/stats')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('totalBuildings').innerText = data.total_buildings;
+            document.getElementById('totalRooms').innerText = data.total_rooms;
+            document.getElementById('totalStudents').innerText = data.total_occupancy;
+            document.getElementById('availableRooms').innerText = data.available_rooms;
+        })
+        .catch(error => {
+            // 设置默认统计值
+            document.getElementById('totalBuildings').textContent = '0';
+            document.getElementById('totalRooms').textContent = '0';
+            document.getElementById('totalStudents').textContent = '0';
+            document.getElementById('availableRooms').textContent = '0';
+        });
+});
+
+      // 新增宿舍楼表单提交
+    $('#addBuildingForm').on('submit', function(e) {
+        e.preventDefault();
+        addBuilding();
+    });
+    
+    // 编辑宿舍楼表单提交
+    $('#editBuildingForm').on('submit', function(e) {
+        e.preventDefault();
+        updateBuilding();
+    });
+    
+    // 搜索功能
+    $('#searchInput').on('input', function() {
+        loadBuildings($(this).val());
+    });
+
+function loadBuildings(search = '') {
+    $.ajax({
+        url: '/api/buildings',
+        method: 'GET',
+        data: search ? { search: search } : {},
+        success: function(response) {
+            displayBuildings(response);
+            // 安全地更新总建筑数量
+            const totalBuildingsElement = document.getElementById('total-buildings');
+            if (totalBuildingsElement) {
+                totalBuildingsElement.textContent = response.length || 0;
+            }
+        }
+    });
+}
+
+function loadStatistics() {
+    $.ajax({
+        url: '/api/buildings/statistics',
+        method: 'GET',
+        success: function(response) {
+            $('#totalBuildings').text(response.total_buildings);
+            $('#totalRooms').text(response.total_rooms);
+            $('#totalOccupancy').text(response.total_occupancy);
+            $('#occupancyRate').text(response.occupancy_rate + '%');
+        }
+    });
+}
+
+// updateStatistics函数暂时注释，因为rooms数据为空
+/*
+function updateStatistics(buildings) {
+    let totalRooms = 0;
+    let totalOccupancy = 0;
+    
+    buildings.forEach(building => {
+        const rooms = Array.isArray(building.rooms) ? building.rooms : [];
+        totalRooms += rooms.length;
+        totalOccupancy += rooms.reduce((sum, room) => sum + (room.current_occupancy || 0), 0);
+    });
+    
+    $('#totalRooms').text(totalRooms);
+    $('#totalOccupancy').text(totalOccupancy);
+    $('#occupancyRate').text(totalRooms > 0 ? Math.round((totalOccupancy / totalRooms) * 100) : 0 + '%');
+}
+*/
+
+function displayBuildings(buildings) {
+    if (buildings.length === 0) {
+        $('#buildings-table-container').html(`
+            <div class="text-center py-5">
+                <i class="fas fa-building fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">暂无宿舍楼数据</h5>
+            </div>
+        `);
+        return;
+    }
+    
+    let tableHtml = `
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>宿舍楼</th>
+                        <th>地址</th>
+                        <th>联系电话</th>
+                        <th>楼层数</th>
+                        <th>房间数</th>
+                        <th>入住人数</th>
+                        <th>入住率</th>
+                        <th class="text-center">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+    
+    buildings.forEach(building => {
+        // 确保rooms是数组
+        const rooms = Array.isArray(building.rooms) ? building.rooms : [];
+        const totalRooms = rooms.length;
+        const totalOccupancy = rooms.reduce((sum, room) => sum + (room.current_occupancy || 0), 0);
+        const occupancyRate = totalRooms > 0 ? Math.round((totalOccupancy / totalRooms) * 100) : 0;
+        
+        tableHtml += `
+            <tr>
+                <td>
+                    <strong>${building.building_name}</strong><br>
+                    <small class="text-muted">${building.description || '无描述'}</small>
+                </td>
+                <td>${building.address || '未设置'}</td>
+                <td>${building.phone || '未设置'}</td>
+                <td>${building.floors || '未知'}</td>
+                <td>
+                    <span class="badge bg-info">${totalRooms}</span>
+                </td>
+                <td>
+                    <span class="badge bg-success">${totalOccupancy}</span>
+                </td>
+                <td>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar" style="width: ${occupancyRate}%">
+                            ${occupancyRate}%
+                        </div>
+                    </div>
+                </td>
+                <td class="text-center">
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-sm btn-outline-primary" onclick="editBuilding(${building.id})" title="编辑">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteBuilding(${building.id})" title="删除">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tableHtml += `
+                </tbody>
+            </table>
+        </div>
+    `;
+    
+    $('#buildings-table-container').html(tableHtml);
+}
+
+function addBuilding() {
+    const formData = new FormData($('#addBuildingForm')[0]);
+    const data = Object.fromEntries(formData);
+    
+    $.ajax({
+        url: '/api/buildings',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(response) {
+            $('#addBuildingModal').modal('hide');
+            $('#addBuildingForm')[0].reset();
+            showAlert('宿舍楼添加成功', 'success');
+            loadBuildings();
+            // 添加成功后更新统计数据
+            fetch('/api/buildings/stats')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('totalBuildings').innerText = data.total_buildings;
+                    document.getElementById('totalRooms').innerText = data.total_rooms;
+                    document.getElementById('totalStudents').innerText = data.total_occupancy;
+                    document.getElementById('availableRooms').innerText = data.available_rooms;
+                })
+                .catch(error => {
+                    console.error('获取统计数据失败:', error);
+                });
+        },
+        error: function(xhr) {
+            const response = xhr.responseJSON;
+            showAlert(response.error || '添加失败', 'danger');
+        }
+    });
+}
+
+function editBuilding(buildingId) {
+    // 由于后端不支持获取单个建筑的API，我们通过重新加载所有数据来获取
+    $.ajax({
+        url: '/api/buildings',
+        method: 'GET',
+        success: function(buildings) {
+            // 查找指定ID的建筑
+            const building = buildings.find(b => b.id === buildingId);
+            if (building) {
+                $('#editBuildingId').val(building.id);
+                $('#editBuildingName').val(building.building_name);
+                $('#editBuildingNumber').val(building.building_number);
+                $('#editBuildingAddress').val(building.address || '');
+                $('#editBuildingPhone').val(building.phone || '');
+                $('#editBuildingFloors').val(building.floors);
+                $('#editBuildingDescription').val(building.description || '');
+                $('#editBuildingModal').modal('show');
+            } else {
+                showAlert('未找到该宿舍楼信息', 'danger');
+            }
+        },
+        error: function() {
+            showAlert('加载宿舍楼信息失败', 'danger');
+        }
+    });
+}
+
+function updateBuilding() {
+    const buildingId = $('#editBuildingId').val();
+    const data = {};
+
+    const buildingName = $('#editBuildingName').val();
+    if (buildingName && buildingName.trim() !== '') {
+        data.building_name = buildingName.trim();
+    }
+
+    const buildingNumber = $('#editBuildingNumber').val();
+    if (buildingNumber && buildingNumber.trim() !== '') {
+        data.building_number = parseInt(buildingNumber);
+    }
+
+    const address = $('#editBuildingAddress').val();
+    if (address !== undefined && address !== null) {
+        data.address = address;
+    }
+
+    const phone = $('#editBuildingPhone').val();
+    if (phone !== undefined && phone !== null) {
+        data.phone = phone;
+    }
+
+    const floors = $('#editBuildingFloors').val();
+    if (floors && floors.trim() !== '') {
+        data.floors = parseInt(floors);
+    }
+
+    const description = $('#editBuildingDescription').val();
+    if (description !== undefined && description !== null) {
+        data.description = description;
+    }
+    
+    $.ajax({
+        url: `/api/buildings/${buildingId}`,
+        method: 'PUT',
+        contentType: 'application/json; charset=utf-8',  // 明确指定字符编码
+        data: JSON.stringify(data),
+        success: function(response) {
+            $('#editBuildingModal').modal('hide');
+            showAlert('宿舍楼信息更新成功', 'success');
+            loadBuildings();
+            // 更新成功后更新统计数据
+            fetch('/api/buildings/stats')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('totalBuildings').innerText = data.total_buildings;
+                    document.getElementById('totalRooms').innerText = data.total_rooms;
+                    document.getElementById('totalStudents').innerText = data.total_occupancy;
+                    document.getElementById('availableRooms').innerText = data.available_rooms;
+                })
+                .catch(error => {
+                    console.error('获取统计数据失败:', error);
+                });
+        },
+        error: function(xhr) {
+            const response = xhr.responseJSON;
+            showAlert(response.error || '更新失败', 'danger');
+        }
+    });
+}
+
+function deleteBuilding(buildingId) {
+    // 首先显示确认对话框
+    if (confirm('确定要删除这个宿舍楼吗？此操作不可恢复。')) {
+        console.log('用户确认删除宿舍楼，宿舍楼ID:', buildingId);
+        // 直接执行删除操作，让后端处理检查逻辑
+        $.ajax({
+            url: `/api/buildings/${buildingId}`,
+            method: 'DELETE',
+            dataType: 'json',
+            success: function(response) {
+                console.log('删除成功响应:', response);
+                showAlert(response.message || '宿舍楼删除成功', 'success');
+                loadBuildings();
+                // 删除成功后更新统计数据
+                fetch('/api/buildings/stats')
+                    .then(response => response.json())
+                    .then(data => {
+                        document.getElementById('totalBuildings').innerText = data.total_buildings;
+                        document.getElementById('totalRooms').innerText = data.total_rooms;
+                        document.getElementById('totalStudents').innerText = data.total_occupancy;
+                        document.getElementById('availableRooms').innerText = data.available_rooms;
+                    })
+                    .catch(error => {
+                        console.error('获取统计数据失败:', error);
+                    });
+            },
+            error: function(xhr) {
+                console.error('删除失败，状态码:', xhr.status);
+                console.error('响应数据:', xhr.responseText);
+                // 确保alert-container存在
+                if (!$('#alert-container').length) {
+                    $('body').prepend('<div id="alert-container" class="fixed-top m-4 w-50 mx-auto"></div>');
+                }
+                // 尝试解析响应JSON，如果失败则显示原始错误
+                try {
+                    const response = xhr.responseJSON;
+                    showAlert(response.error || '删除失败', 'danger');
+                } catch (e) {
+                    showAlert('删除失败: 服务器错误', 'danger');
+                }
+            },
+            complete: function() {
+                console.log('删除操作完成');
+            }
+        });
+    } else {
+        console.log('用户取消删除操作');
+    }
+}
+
+// 已在文件顶部定义了showAlert函数
+</script>
+{% endblock %}

@@ -1,0 +1,655 @@
+{% extends "base.html" %}
+
+{% block title %}房间管理 - 宿舍管理系统{% endblock %}
+
+{% block page_title %}房间管理{% endblock %}
+
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">首页</a></li>
+    <li class="breadcrumb-item active">房间管理</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 统计卡片 -->
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon">
+                <i class="fas fa-door-open text-white"></i>
+            </div>
+            <div class="stats-card-value" id="totalRooms">0</div>
+            <div class="stats-card-label">房间总数</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon">
+                <i class="fas fa-bed text-white"></i>
+            </div>
+            <div class="stats-card-value" id="occupiedRooms">0</div>
+            <div class="stats-card-label">已入住</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon">
+                <i class="fas fa-home text-white"></i>
+            </div>
+            <div class="stats-card-value" id="vacantRooms">0</div>
+            <div class="stats-card-label">空房</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stats-card">
+            <div class="stats-card-icon">
+                <i class="fas fa-chart-pie text-white"></i>
+            </div>
+            <div class="stats-card-value" id="occupancyRate">0%</div>
+            <div class="stats-card-label">入住率</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 操作栏 -->
+    <div class="col-12 mb-6">
+        <div class="card shadow-md">
+            <div class="card-body p-4">
+                <div class="row g-4 align-items-end">
+                    <div class="col-md-4">
+                        <label for="searchInput" class="form-label text-sm text-muted mb-1">搜索房间</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="输入房间号或类型..." id="searchInput">
+                            <button class="btn btn-secondary" type="button" id="searchButton">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="buildingFilter" class="form-label text-sm text-muted mb-1">筛选宿舍楼</label>
+                        <select class="form-control" id="buildingFilter">
+                            <option value="">所有宿舍楼</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#addRoomModal">
+                            <i class="fas fa-plus-circle"></i> 新增房间
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 房间列表 -->
+    <div class="col-12">
+        <div class="card shadow-lg">
+            <div class="card-header bg-gradient">
+                <h5 class="mb-0 text-white">
+                    <i class="fas fa-door-open"></i> 房间列表
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="rooms-table-container" class="table-container">
+                    <div class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">加载中...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 新增房间模态框 -->
+<div class="modal fade" id="addRoomModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-lg shadow-xl">
+            <div class="modal-header bg-gradient text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus-circle"></i> 新增房间
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <form id="addRoomForm">
+                <div class="modal-body p-5">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label for="roomBuilding" class="form-label">所属宿舍楼 <span class="text-danger">*</span></label>
+                            <select class="form-control" id="roomBuilding" name="building_id" required>
+                                <option value="">请选择宿舍楼</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="roomNumber" class="form-label">房间号 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="roomNumber" name="room_number" required placeholder="例如: 301">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="roomType" class="form-label">房间类型 <span class="text-danger">*</span></label>
+                            <select class="form-control" id="roomType" name="room_type" required>
+                                <option value="">请选择类型</option>
+                                <option value="单人间">单人间</option>
+                                <option value="双人间">双人间</option>
+                                <option value="四人间">四人间</option>
+                                <option value="六人间">六人间</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="roomCapacity" class="form-label">容量 <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="roomCapacity" name="capacity" min="1" required placeholder="最大入住人数">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="roomFloor" class="form-label">楼层</label>
+                            <input type="number" class="form-control" id="roomFloor" name="floor" min="1" placeholder="房间所在楼层">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light p-4 rounded-b-lg">
+                    <button type="button" class="btn btn-secondary rounded-full px-5" data-bs-dismiss="modal">
+                        <i class="fas fa-times"></i> 取消
+                    </button>
+                    <button type="submit" class="btn btn-primary rounded-full px-5">
+                        <i class="fas fa-save"></i> 保存
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑房间模态框 -->
+<div class="modal fade" id="editRoomModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-lg shadow-xl">
+            <div class="modal-header bg-gradient text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-edit"></i> 编辑房间
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <form id="editRoomForm">
+                <div class="modal-body p-5">
+                    <input type="hidden" id="editRoomId" name="id">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label for="editRoomBuilding" class="form-label">所属宿舍楼 <span class="text-danger">*</span></label>
+                            <select class="form-control" id="editRoomBuilding" name="building_id" required>
+                                <option value="">请选择宿舍楼</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editRoomNumber" class="form-label">房间号 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editRoomNumber" name="room_number" required placeholder="例如: 301">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editRoomType" class="form-label">房间类型 <span class="text-danger">*</span></label>
+                            <select class="form-control" id="editRoomType" name="room_type" required>
+                                <option value="">请选择类型</option>
+                                <option value="单人间">单人间</option>
+                                <option value="双人间">双人间</option>
+                                <option value="四人间">四人间</option>
+                                <option value="六人间">六人间</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editRoomCapacity" class="form-label">容量 <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="editRoomCapacity" name="capacity" min="1" required placeholder="最大入住人数">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editRoomFloor" class="form-label">楼层</label>
+                            <input type="number" class="form-control" id="editRoomFloor" name="floor" min="1" placeholder="房间所在楼层">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light p-4 rounded-b-lg">
+                    <button type="button" class="btn btn-secondary rounded-full px-5" data-bs-dismiss="modal">
+                        <i class="fas fa-times"></i> 取消
+                    </button>
+                    <button type="submit" class="btn btn-primary rounded-full px-5">
+                        <i class="fas fa-save"></i> 保存
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 房间详情模态框 -->
+<div class="modal fade" id="roomDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-lg shadow-xl">
+            <div class="modal-header bg-gradient text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle"></i> 房间详情
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body p-5" id="roomDetailsContent">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">加载中...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light p-4 rounded-b-lg">
+                <button type="button" class="btn btn-secondary rounded-full px-5" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> 关闭
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    loadRooms();
+    loadBuildings();
+    loadStatistics();
+    
+    // 新增房间表单提交
+    $('#addRoomForm').on('submit', function(e) {
+        e.preventDefault();
+        addRoom();
+    });
+    
+    // 编辑房间表单提交
+    $('#editRoomForm').on('submit', function(e) {
+        e.preventDefault();
+        updateRoom();
+    });
+    
+    // 搜索功能
+    $('#searchInput').on('input', function() {
+        loadRooms();
+    });
+    
+    // 宿舍楼筛选
+    $('#buildingFilter').on('change', function() {
+        loadRooms();
+    });
+    
+    // 房间类型改变时自动更新容量
+    $('#roomType').on('change', function() {
+        const type = $(this).val();
+        const capacityMap = {
+            '单人间': 1,
+            '双人间': 2,
+            '四人间': 4,
+            '六人间': 6
+        };
+        if (capacityMap[type]) {
+            $('#roomCapacity').val(capacityMap[type]);
+        }
+    });
+});
+
+function loadRooms() {
+    const search = $('#searchInput').val();
+    const buildingId = $('#buildingFilter').val();
+    
+    const params = {};
+    if (search) params.search = search;
+    if (buildingId) params.building_id = buildingId;
+    
+    $.ajax({
+        url: '/api/rooms',
+        method: 'GET',
+        data: params,
+        success: function(response) {
+            displayRooms(response);
+            updateRoomStatistics(response);
+        }
+    });
+}
+
+function loadBuildings() {
+    $.ajax({
+        url: '/api/buildings',
+        method: 'GET',
+        success: function(response) {
+            const select = $('#roomBuilding');
+            const filter = $('#buildingFilter');
+            const editSelect = $('#editRoomBuilding');
+            
+            // 清空选项
+            select.empty().append('<option value="">请选择宿舍楼</option>');
+            filter.empty().append('<option value="">所有宿舍楼</option>');
+            editSelect.empty().append('<option value="">请选择宿舍楼</option>');
+            
+            response.forEach(building => {
+                select.append(`<option value="${building.id}">${building.building_name}</option>`);
+                filter.append(`<option value="${building.id}">${building.building_name}</option>`);
+                editSelect.append(`<option value="${building.id}">${building.building_name}</option>`);
+            });
+        }
+    });
+}
+
+function loadStatistics() {
+    $.ajax({
+        url: '/api/rooms/statistics',
+        method: 'GET',
+        success: function(response) {
+            $('#totalRooms').text(response.total_rooms);
+            $('#occupiedRooms').text(response.occupied_rooms);
+            $('#vacantRooms').text(response.vacant_rooms);
+            $('#occupancyRate').text(response.occupancy_rate + '%');
+        }
+    });
+}
+
+function updateRoomStatistics(rooms) {
+    let totalRooms = rooms.length;
+    let occupiedRooms = rooms.filter(room => room.current_occupancy > 0).length;
+    let vacantRooms = totalRooms - occupiedRooms;
+    let occupancyRate = totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0;
+    
+    $('#totalRooms').text(totalRooms);
+    $('#occupiedRooms').text(occupiedRooms);
+    $('#vacantRooms').text(vacantRooms);
+    $('#occupancyRate').text(occupancyRate + '%');
+}
+
+function displayRooms(rooms) {
+    if (rooms.length === 0) {
+        $('#rooms-table-container').html(`
+            <div class="text-center py-5">
+                <i class="fas fa-door-open fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">暂无房间数据</h5>
+            </div>
+        `);
+        return;
+    }
+    
+    let tableHtml = `
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>宿舍楼</th>
+                        <th>房间号</th>
+                        <th>类型</th>
+                        <th>容量</th>
+                        <th>当前人数</th>
+                        <th>入住率</th>
+                        <th>楼层</th>
+                        <th>费用</th>
+                        <th>状态</th>
+                        <th class="text-center">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+    
+    rooms.forEach(room => {
+        const occupancyRate = Math.round((room.current_occupancy / room.capacity) * 100);
+        let statusBadge = '';
+        if (room.current_occupancy === 0) {
+            statusBadge = '<span class="badge bg-success">空房</span>';
+        } else if (room.current_occupancy < room.capacity) {
+            statusBadge = '<span class="badge bg-warning">未满</span>';
+        } else {
+            statusBadge = '<span class="badge bg-danger">已满</span>';
+        }
+        
+        tableHtml += `
+            <tr>
+                <td>${room.building_name || '-'}</td>
+                <td>
+                    <strong>${room.room_number}</strong>
+                </td>
+                <td>${room.room_type}</td>
+                <td>
+                    <span class="badge bg-info">${room.capacity}人</span>
+                </td>
+                <td>
+                    <span class="badge bg-primary">${room.current_occupancy}人</span>
+                </td>
+                <td>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar ${occupancyRate === 100 ? 'bg-danger' : occupancyRate > 50 ? 'bg-warning' : 'bg-success'}" 
+                             style="width: ${occupancyRate}%">
+                            ${occupancyRate}%
+                        </div>
+                    </div>
+                </td>
+                <td>${room.floor_number || '-'}</td>
+                <td>-</td>
+                <td>${statusBadge}</td>
+                <td class="text-center">
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-sm btn-outline-info" onclick="viewRoomDetails(${room.id})" title="详情">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="editRoom(${room.id})" title="编辑">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteRoom(${room.id})" title="删除">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tableHtml += `
+                </tbody>
+            </table>
+        </div>
+    `;
+    
+    $('#rooms-table-container').html(tableHtml);
+}
+
+function addRoom() {
+    const formData = new FormData($('#addRoomForm')[0]);
+    const data = Object.fromEntries(formData);
+    
+    // 添加调试信息，打印表单数据
+    console.log('提交的房间数据:', data);
+    
+    $.ajax({
+        url: '/api/rooms',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(response) {
+            console.log('添加房间成功:', response);
+            $('#addRoomModal').modal('hide');
+            $('#addRoomForm')[0].reset();
+            showAlert('房间添加成功', 'success');
+            loadRooms();
+            loadStatistics();
+        },
+        error: function(xhr) {
+            console.error('添加房间失败:', xhr.status, xhr.responseJSON);
+            const response = xhr.responseJSON;
+            showAlert(response?.error || '添加失败: 未知错误', 'danger');
+        }
+    });
+}
+
+function editRoom(roomId) {
+    $.ajax({
+        url: `/api/rooms/${roomId}`,
+        method: 'GET',
+        success: function(room) {
+            $('#editRoomId').val(room.id);
+            $('#editRoomBuilding').val(room.building_id);
+            $('#editRoomNumber').val(room.room_number);
+            $('#editRoomType').val(room.room_type);
+            $('#editRoomCapacity').val(room.capacity);
+            $('#editRoomFloor').val(room.floor_number);
+            $('#editRoomModal').modal('show');
+        },
+        error: function() {
+            showAlert('加载房间信息失败', 'danger');
+        }
+    });
+}
+
+function updateRoom() {
+    const roomId = $('#editRoomId').val();
+    const formData = new FormData($('#editRoomForm')[0]);
+    const data = Object.fromEntries(formData);
+    
+    $.ajax({
+        url: `/api/rooms/${roomId}`,
+        method: 'PUT',
+        contentType: 'application/json',
+        data: JSON.stringify(data),
+        success: function(response) {
+            $('#editRoomModal').modal('hide');
+            showAlert('房间信息更新成功', 'success');
+            loadRooms();
+            loadStatistics();
+        },
+        error: function(xhr) {
+            const response = xhr.responseJSON;
+            showAlert(response.error || '更新失败', 'danger');
+        }
+    });
+}
+
+function deleteRoom(roomId) {
+    console.log('开始删除房间流程，房间ID:', roomId);
+    // 显示确认对话框并将结果保存到变量
+    const userConfirmed = confirm('确定要删除这个房间吗？此操作不可恢复。');
+    console.log('用户确认状态:', userConfirmed ? '已确认' : '已取消');
+    
+    // 只有在用户明确确认后才继续执行
+    if (userConfirmed) {
+        console.log('用户确认删除房间，房间ID:', roomId);
+        // 直接执行删除操作，让后端处理检查逻辑
+        $.ajax({
+            url: `/api/rooms/${roomId}`,
+            method: 'DELETE',
+            dataType: 'json',
+            success: function(response) {
+                console.log('删除成功响应:', response);
+                showAlert(response.message || '房间删除成功', 'success');
+                loadRooms();
+                loadStatistics();
+            },
+            error: function(xhr) {
+                console.error('删除失败，状态码:', xhr.status);
+                console.error('响应数据:', xhr.responseText);
+                // 确保alert-container存在
+                if (!$('#alert-container').length) {
+                    $('body').prepend('<div id="alert-container" class="fixed-top m-4 w-50 mx-auto"></div>');
+                }
+                // 尝试解析响应JSON，如果失败则显示原始错误
+                try {
+                    const response = xhr.responseJSON;
+                    showAlert(response.error || '删除失败', 'danger');
+                } catch (e) {
+                    showAlert('删除失败: 服务器错误', 'danger');
+                }
+            },
+            complete: function() {
+                console.log('删除操作完成');
+            }
+        });
+    } else {
+        console.log('用户取消删除操作，不执行任何操作');
+        // 明确告知用户操作已取消
+        showAlert('删除操作已取消', 'info');
+    }
+}
+
+function viewRoomDetails(roomId) {
+    $.ajax({
+        url: `/api/rooms/${roomId}`,
+        method: 'GET',
+        success: function(room) {
+            let content = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>基本信息</h6>
+                        <table class="table table-sm">
+                            <tr><td>宿舍楼:</td><td>${room.building_name || '-'}</td></tr>
+                            <tr><td>房间号:</td><td>${room.room_number}</td></tr>
+                            <tr><td>房间类型:</td><td>${room.room_type}</td></tr>
+                            <tr><td>容量:</td><td>${room.capacity}人</td></tr>
+                            <tr><td>当前人数:</td><td>${room.current_occupancy}人</td></tr>
+                            <tr><td>楼层:</td><td>${room.floor_number || '未设置'}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>其他信息</h6>
+                        <table class="table table-sm">
+                            <tr><td>住宿费用:</td><td>-</td></tr>
+                            <tr><td>状态:</td><td>
+                                ${room.current_occupancy === 0 ? '<span class="badge bg-success">空房</span>' : 
+                                  room.current_occupancy < room.capacity ? '<span class="badge bg-warning">未满</span>' : 
+                                  '<span class="badge bg-danger">已满</span>'}
+                            </td></tr>
+                            <tr><td>入住率:</td><td>${Math.round((room.current_occupancy / room.capacity) * 100)}%</td></tr>
+                            <tr><td>创建时间:</td><td>${new Date(room.created_at).toLocaleString()}</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+            `;
+            
+            // 如果有当前住宿的学生，显示学生列表
+            if (room.current_students && room.current_students.length > 0) {
+                content += `
+                    <div class="mt-3">
+                        <h6>当前住宿学生</h6>
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr><th>姓名</th><th>学号</th><th>专业</th><th>联系方式</th></tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                room.current_students.forEach(student => {
+                    content += `
+                        <tr>
+                            <td>${student.name}</td>
+                            <td>${student.student_id}</td>
+                            <td>${student.major}</td>
+                            <td>${student.phone}</td>
+                        </tr>
+                    `;
+                });
+                
+                content += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                content += `
+                    <div class="mt-3">
+                        <h6>当前住宿学生</h6>
+                        <p class="text-muted">暂无学生住宿</p>
+                    </div>
+                `;
+            }
+            
+            $('#roomDetailsContent').html(content);
+            $('#roomDetailsModal').modal('show');
+        }
+    });
+}
+
+function showAlert(message, type) {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    $('#alert-container').html(alertHtml);
+    setTimeout(() => {
+        $('.alert').fadeOut();
+    }, 5000);
+}
+</script>
+{% endblock %}
