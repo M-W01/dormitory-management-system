@@ -1,26 +1,39 @@
-// 页面加载完成后执行
+/* interactions.js - 深色主题交互增强 */
+
 $(document).ready(function() {
-    // 隐藏页面加载动画
+    // 1. 页面加载完成后隐藏 .page-loading
     setTimeout(function() {
         $('.page-loading').addClass('hidden');
     }, 500);
 
     // 初始化工具提示
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-    var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl)
-    })
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function(tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
 
     // 初始化弹出框
-    var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'))
-    var popoverList = popoverTriggerList.map(function(popoverTriggerEl) {
-        return new bootstrap.Popover(popoverTriggerEl)
-    })
+    var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+    popoverTriggerList.map(function(popoverTriggerEl) {
+        return new bootstrap.Popover(popoverTriggerEl);
+    });
 
-    // 为表格行添加进入动画
+    // 2. 表格行悬停增强
+    $('.table tbody tr').each(function() {
+        this.style.transition = 'background-color 0.2s ease, box-shadow 0.2s ease';
+    });
+
+    // 表格行入场动画
     setTimeout(function() {
-        $('.modern-table tbody tr').addClass('fade-in-up');
+        $('.table tbody tr').addClass('fade-in-up');
     }, 100);
+
+    // 3. 按钮点击反馈
+    $(document).on('mousedown', '.btn:not(:disabled)', function() {
+        $(this).css('transform', 'scale(0.96)');
+    }).on('mouseup mouseleave', '.btn:not(:disabled)', function() {
+        $(this).css('transform', '');
+    });
 
     // 表单提交加载状态
     $('form').on('submit', function() {
@@ -31,36 +44,47 @@ $(document).ready(function() {
         }
     });
 
-    // 模态框打开动画增强
+    // 4. 模态框动画增强
     $('.modal').on('show.bs.modal', function() {
         $(this).find('.modal-content').addClass('fade-in-up');
+    }).on('hidden.bs.modal', function() {
+        $(this).find('.modal-content').removeClass('fade-in-up');
     });
 
     // 为统计卡片添加进入动画
     setTimeout(function() {
         $('.stats-card').each(function(index) {
-            setTimeout(() => {
-                $(this).addClass('fade-in-up');
+            var el = $(this);
+            setTimeout(function() {
+                el.addClass('fade-in-up');
             }, index * 100);
         });
     }, 200);
 
+    // 5. 表单输入增强 - 聚焦时标签高亮
+    $('.form-control').on('focus', function() {
+        $(this).closest('.mb-3, .form-group').find('.form-label').css({
+            'color': 'var(--accent-primary)',
+            'transition': 'color 0.2s ease'
+        });
+    }).on('blur', function() {
+        $(this).closest('.mb-3, .form-group').find('.form-label').css({
+            'color': ''
+        });
+    });
+
     // 平滑滚动到锚点
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
+    document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+        anchor.addEventListener('click', function(e) {
             e.preventDefault();
-            const targetId = this.getAttribute('href');
-            // 验证targetId不是纯'#'且长度大于1
+            var targetId = this.getAttribute('href');
             if (targetId && targetId !== '#' && targetId.length > 1) {
                 try {
-                    const targetElement = document.querySelector(targetId);
+                    var targetElement = document.querySelector(targetId);
                     if (targetElement) {
-                        targetElement.scrollIntoView({
-                            behavior: 'smooth'
-                        });
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
                     }
                 } catch (err) {
-                    // 捕获选择器语法错误
                     console.warn('无效的选择器:', targetId);
                 }
             }
@@ -70,114 +94,37 @@ $(document).ready(function() {
     // 处理表格中的按钮悬停效果
     $('.table-actions button').hover(
         function() {
-            $(this).addClass('scale-105');
+            $(this).css('transform', 'scale(1.05)');
         },
         function() {
-            $(this).removeClass('scale-105');
+            $(this).css('transform', '');
         }
     );
 });
 
-// Toast 消息通知函数
-function showToast(type, message, duration = 3000) {
-    // 检查是否已存在相同类型的toast，如果有则移除
-    $('.toast.show').remove();
-    
-    // 创建toast元素
-    const toast = document.createElement('div');
-    toast.className = `toast toast-${type} show`;
-    toast.role = 'alert';
-    toast.setAttribute('aria-live', 'assertive');
-    toast.setAttribute('aria-atomic', 'true');
-    
-    // 设置toast内容
-    let icon = '';
-    switch(type) {
-        case 'success':
-            icon = '<i class="fas fa-check-circle text-success"></i>';
-            break;
-        case 'error':
-            icon = '<i class="fas fa-times-circle text-danger"></i>';
-            break;
-        case 'warning':
-            icon = '<i class="fas fa-exclamation-triangle text-warning"></i>';
-            break;
-        case 'info':
-            icon = '<i class="fas fa-info-circle text-info"></i>';
-            break;
-    }
-    
-    toast.innerHTML = `
-        ${icon}
-        <div class="toast-body">
-            ${message}
-        </div>
-        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-    `;
-    
-    // 添加到body
-    document.body.appendChild(toast);
-    
-    // 添加动画类
-    setTimeout(() => {
-        toast.classList.add('show');
-    }, 10);
-    
-    // 设置自动关闭
-    setTimeout(() => {
-        toast.classList.remove('show');
-        setTimeout(() => {
-            if(toast.parentNode) {
-                document.body.removeChild(toast);
-            }
-        }, 300);
-    }, duration);
-    
-    // 点击关闭按钮
-    toast.querySelector('.btn-close').addEventListener('click', function() {
-        toast.classList.remove('show');
-        setTimeout(() => {
-            if(toast.parentNode) {
-                document.body.removeChild(toast);
-            }
-        }, 300);
-    });
-}
-
 // 骨架屏加载函数
-function showSkeleton(target, type = 'text', duration = 1500) {
-    const element = $(target);
-    const originalContent = element.html();
-    const originalStyle = element.attr('style') || '';
-    
-    // 保存原始内容和样式
-    element.data('original-content', originalContent);
-    element.data('original-style', originalStyle);
-    
-    // 根据类型设置骨架屏
-    let skeletonHtml = '';
-    switch(type) {
-        case 'text':
-            skeletonHtml = '<div class="skeleton" style="height: 1.2em; margin-bottom: 0.5em;"></div><div class="skeleton" style="height: 1.2em; width: 70%;"></div>';
+function showSkeleton(target, type, duration) {
+    var skeletonClass = 'skeleton-loader';
+    var content = '';
+
+    switch (type) {
+        case 'table':
+            content = '<div class="' + skeletonClass + '" style="height: 200px;"></div>';
             break;
         case 'card':
-            skeletonHtml = '<div class="skeleton" style="height: 150px; margin-bottom: 1em;"></div><div class="skeleton" style="height: 1.5em; margin-bottom: 0.5em;"></div><div class="skeleton" style="height: 1em; margin-bottom: 0.5em; width: 80%;"></div><div class="skeleton" style="height: 36px; width: 40%;"></div>';
+            content = '<div class="' + skeletonClass + '" style="height: 100px;"></div>';
             break;
-        case 'list':
-            skeletonHtml = '';
-            for(let i = 0; i < 5; i++) {
-                skeletonHtml += '<div class="flex items-center gap-3 mb-3"><div class="skeleton" style="width: 40px; height: 40px; border-radius: 50%;"></div><div class="flex-1"><div class="skeleton" style="height: 1.2em; margin-bottom: 0.3em;"></div><div class="skeleton" style="height: 0.9em; width: 60%;"></div></div></div>';
-            }
+        case 'text':
+            content = '<div class="' + skeletonClass + '" style="height: 20px; width: 80%;"></div>';
             break;
+        default:
+            content = '<div class="' + skeletonClass + '" style="height: 100px;"></div>';
     }
-    
-    // 应用骨架屏
-    element.addClass('overflow-hidden');
-    element.html(skeletonHtml);
-    
-    // 设置自动移除骨架屏
-    if(duration > 0) {
-        setTimeout(() => {
+
+    $(target).html(content);
+
+    if (duration) {
+        setTimeout(function() {
             hideSkeleton(target);
         }, duration);
     }
@@ -185,49 +132,31 @@ function showSkeleton(target, type = 'text', duration = 1500) {
 
 // 隐藏骨架屏函数
 function hideSkeleton(target) {
-    const element = $(target);
-    const originalContent = element.data('original-content');
-    const originalStyle = element.data('original-style');
-    
-    // 恢复原始内容和样式
-    if(originalContent !== undefined) {
-        element.html(originalContent);
-    }
-    
-    if(originalStyle !== undefined) {
-        element.attr('style', originalStyle);
-    } else {
-        element.removeAttr('style');
-    }
-    
-    element.removeClass('overflow-hidden');
-    
-    // 清除数据
-    element.removeData('original-content');
-    element.removeData('original-style');
+    $(target).find('.skeleton-loader').remove();
 }
 
 // 复制到剪贴板函数
 function copyToClipboard(text) {
     navigator.clipboard.writeText(text).then(function() {
-        showToast('success', '复制成功');
+        window.showToast('复制成功', 'success');
     }, function() {
-        showToast('error', '复制失败');
+        window.showToast('复制失败', 'error');
     });
 }
 
 // 数字动画效果函数
-function animateNumber(element, targetValue, duration = 1000) {
-    const startValue = 0;
-    const increment = targetValue / (duration / 16);
-    let currentValue = startValue;
-    
-    const timer = setInterval(function() {
-        currentValue += increment;
-        if(currentValue >= targetValue) {
-            currentValue = targetValue;
-            clearInterval(timer);
+function animateNumber(element, targetValue, duration) {
+    duration = duration || 1000;
+    var startValue = 0;
+    var startTime = null;
+    var step = function(timestamp) {
+        if (!startTime) startTime = timestamp;
+        var progress = Math.min((timestamp - startTime) / duration, 1);
+        var currentValue = Math.floor(progress * (targetValue - startValue) + startValue);
+        $(element).text(currentValue.toLocaleString());
+        if (progress < 1) {
+            window.requestAnimationFrame(step);
         }
-        element.textContent = Math.floor(currentValue);
-    }, 16);
+    };
+    window.requestAnimationFrame(step);
 }

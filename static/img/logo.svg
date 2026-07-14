@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 120" fill="none">
+  <defs>
+    <linearGradient id="logoGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5eead4"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="logoGradDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Logo Mark: Stylized Building/Dormitory -->
+  <g transform="translate(10, 10)">
+    <!-- Building body -->
+    <rect x="4" y="12" width="72" height="88" rx="4" fill="url(#logoGrad)" opacity="0.95"/>
+    <!-- Roof accent -->
+    <rect x="0" y="8" width="80" height="8" rx="3" fill="url(#logoGrad)"/>
+    <!-- Windows row 1 -->
+    <rect x="14" y="28" width="16" height="14" rx="3" fill="#fff" opacity="0.9"/>
+    <rect x="36" y="28" width="16" height="14" rx="3" fill="#fff" opacity="0.9"/>
+    <rect x="58" y="28" width="8" height="14" rx="3" fill="#fff" opacity="0.6"/>
+    <!-- Windows row 2 -->
+    <rect x="14" y="50" width="16" height="14" rx="3" fill="#fff" opacity="0.9"/>
+    <rect x="36" y="50" width="16" height="14" rx="3" fill="#fff" opacity="0.9"/>
+    <rect x="58" y="50" width="8" height="14" rx="3" fill="#fff" opacity="0.6"/>
+    <!-- Windows row 3 -->
+    <rect x="14" y="72" width="16" height="14" rx="3" fill="#fff" opacity="0.9"/>
+    <rect x="36" y="72" width="16" height="14" rx="3" fill="#fff" opacity="0.9"/>
+    <rect x="58" y="72" width="8" height="14" rx="3" fill="#fff" opacity="0.6"/>
+    <!-- Door -->
+    <rect x="28" y="90" width="24" height="10" rx="3" fill="#fff" opacity="0.7"/>
+  </g>
+
+  <!-- Brand Name: DormiCore -->
+  <text x="105" y="62" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="36" font-weight="700" fill="#f1f5f9" letter-spacing="-0.5">
+    Dormi<tspan fill="url(#logoGrad)">Core</tspan>
+  </text>
+
+  <!-- Chinese subtitle -->
+  <text x="107" y="90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15" font-weight="500" fill="#94a3b8" letter-spacing="2">
+    宿舍管理系统
+  </text>
+</svg>

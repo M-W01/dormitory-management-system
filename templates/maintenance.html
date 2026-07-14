@@ -44,8 +44,8 @@
 <div class="row">
     <div class="col-12 mb-3">
         <div class="d-flex justify-content-between align-items-center">
-            <div class="d-flex">
-                <select class="form-control me-2" id="statusFilter" style="width: 200px;">
+            <div class="d-flex gap-2">
+                <select class="form-control" id="statusFilter" style="width: 200px;">
                     <option value="">全部状态</option>
                     <option value="reported">已报告</option>
                     <option value="in_progress">处理中</option>
@@ -65,7 +65,9 @@
             </div>
             <div class="card-body">
                 <div id="maintenance-table-container">
-                    <div class="text-center"><div class="spinner-border" role="status"></div></div>
+                    <div class="text-center py-4">
+                        <div class="loader loader-sm" role="status"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -78,7 +80,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><i class="fas fa-plus-circle"></i> 新增维修报告</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"><i class="fas fa-times"></i></button>
             </div>
             <form id="addMaintenanceForm">
                 <div class="modal-body">
@@ -131,7 +133,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><i class="fas fa-edit"></i> 编辑维修记录</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"><i class="fas fa-times"></i></button>
             </div>
             <form id="editMaintenanceForm">
                 <div class="modal-body">
@@ -229,6 +231,9 @@ function loadMaintenance() {
         success: function(response) {
             displayMaintenance(response);
             updateStats(response);
+        },
+        error: function(xhr) {
+            handleAjaxError(xhr, '加载维修记录失败');
         }
     });
 }
@@ -241,18 +246,18 @@ function updateStats(data) {
 }
 
 function displayMaintenance(records) {
-    if (records.length === 0) {
+    if (!records || records.length === 0) {
         $('#maintenance-table-container').html(`
-            <div class="text-center py-5">
-                <i class="fas fa-tools fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">暂无维修记录</h5>
+            <div class="empty-state">
+                <i class="fas fa-tools"></i>
+                <h4>暂无维修记录</h4>
             </div>
         `);
         return;
     }
 
     let html = `<div class="table-responsive"><table class="table table-hover">
-        <thead class="table-dark"><tr>
+        <thead><tr>
             <th>ID</th><th>房间</th><th>问题描述</th><th>优先级</th><th>状态</th>
             <th>报修人</th><th>指派给</th><th>费用</th><th>操作</th>
         </tr></thead><tbody>`;
@@ -305,23 +310,26 @@ function addMaintenance() {
     };
 
     if (!data.room_id || !data.problem_description || !data.reported_by) {
-        showAlert('请填写必填字段', 'warning');
+        showToast('请填写必填字段', 'warning');
         return;
     }
 
+    showLoading();
     $.ajax({
         url: '/api/maintenance',
         method: 'POST',
         contentType: 'application/json',
         data: JSON.stringify(data),
         success: function() {
+            hideLoading();
             $('#addMaintenanceModal').modal('hide');
             $('#addMaintenanceForm')[0].reset();
-            showAlert('维修报告提交成功', 'success');
+            showToast('维修报告提交成功', 'success');
             loadMaintenance();
         },
         error: function(xhr) {
-            showAlert(xhr.responseJSON?.error || '提交失败', 'danger');
+            hideLoading();
+            handleAjaxError(xhr, '提交失败');
         }
     });
 }
@@ -341,6 +349,9 @@ function editMaintenance(id) {
             $('#editMaintenanceCompleteDate').val(r.completion_date || '');
             $('#editMaintenanceNotes').val(r.notes || '');
             $('#editMaintenanceModal').modal('show');
+        },
+        error: function(xhr) {
+            handleAjaxError(xhr, '加载维修记录失败');
         }
     });
 }
@@ -356,41 +367,42 @@ function updateMaintenance() {
         notes: $('#editMaintenanceNotes').val()
     };
 
+    showLoading();
     $.ajax({
         url: `/api/maintenance/${id}`,
         method: 'PUT',
         contentType: 'application/json',
         data: JSON.stringify(data),
         success: function() {
+            hideLoading();
             $('#editMaintenanceModal').modal('hide');
-            showAlert('维修记录更新成功', 'success');
+            showToast('维修记录更新成功', 'success');
             loadMaintenance();
         },
         error: function(xhr) {
-            showAlert(xhr.responseJSON?.error || '更新失败', 'danger');
+            hideLoading();
+            handleAjaxError(xhr, '更新失败');
         }
     });
 }
 
 function deleteMaintenanceRecord(id) {
-    if (!confirm('确定要删除这条维修记录吗？')) return;
-    $.ajax({
-        url: `/api/maintenance/${id}`,
-        method: 'DELETE',
-        success: function() {
-            showAlert('维修记录删除成功', 'success');
-            loadMaintenance();
-        },
-        error: function(xhr) {
-            showAlert(xhr.responseJSON?.error || '删除失败', 'danger');
-        }
+    showConfirm('删除记录', '确定要删除这条维修记录吗？', function() {
+        showLoading();
+        $.ajax({
+            url: `/api/maintenance/${id}`,
+            method: 'DELETE',
+            success: function() {
+                hideLoading();
+                showToast('维修记录删除成功', 'success');
+                loadMaintenance();
+            },
+            error: function(xhr) {
+                hideLoading();
+                handleAjaxError(xhr, '删除失败');
+            }
+        });
     });
-}
-
-function showAlert(message, type) {
-    const html = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
-    $('#alert-container').html(html);
-    setTimeout(() => { $('.alert').fadeOut(); }, 5000);
 }
 </script>
 {% endblock %}

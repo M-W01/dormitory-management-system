@@ -13,86 +13,84 @@
 <div class="row">
     <!-- 统计卡片 -->
     <div class="col-md-3 mb-4">
-        <div class="stats-card">
-            <div class="stats-card-icon">
-                <i class="fas fa-door-open text-white"></i>
+        <div class="stat-card">
+            <div class="stat-card-icon">
+                <i class="fas fa-door-open"></i>
             </div>
-            <div class="stats-card-value" id="totalRooms">0</div>
-            <div class="stats-card-label">房间总数</div>
+            <div class="stat-card-body">
+                <div class="stat-card-value" id="totalRooms">0</div>
+                <div class="stat-card-label">房间总数</div>
+            </div>
         </div>
     </div>
     <div class="col-md-3 mb-4">
-        <div class="stats-card">
-            <div class="stats-card-icon">
-                <i class="fas fa-bed text-white"></i>
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--accent-success);">
+                <i class="fas fa-bed"></i>
             </div>
-            <div class="stats-card-value" id="occupiedRooms">0</div>
-            <div class="stats-card-label">已入住</div>
+            <div class="stat-card-body">
+                <div class="stat-card-value" id="occupiedRooms">0</div>
+                <div class="stat-card-label">已入住</div>
+            </div>
         </div>
     </div>
     <div class="col-md-3 mb-4">
-        <div class="stats-card">
-            <div class="stats-card-icon">
-                <i class="fas fa-home text-white"></i>
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: rgba(59, 130, 246, 0.1); color: var(--accent-info);">
+                <i class="fas fa-home"></i>
             </div>
-            <div class="stats-card-value" id="vacantRooms">0</div>
-            <div class="stats-card-label">空房</div>
+            <div class="stat-card-body">
+                <div class="stat-card-value" id="vacantRooms">0</div>
+                <div class="stat-card-label">空房</div>
+            </div>
         </div>
     </div>
     <div class="col-md-3 mb-4">
-        <div class="stats-card">
-            <div class="stats-card-icon">
-                <i class="fas fa-chart-pie text-white"></i>
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--accent-warning);">
+                <i class="fas fa-chart-pie"></i>
             </div>
-            <div class="stats-card-value" id="occupancyRate">0%</div>
-            <div class="stats-card-label">入住率</div>
+            <div class="stat-card-body">
+                <div class="stat-card-value" id="occupancyRate">0%</div>
+                <div class="stat-card-label">入住率</div>
+            </div>
         </div>
     </div>
 </div>
 
 <div class="row">
     <!-- 操作栏 -->
-    <div class="col-12 mb-6">
-        <div class="card shadow-md">
-            <div class="card-body p-4">
-                <div class="row g-4 align-items-end">
-                    <div class="col-md-4">
-                        <label for="searchInput" class="form-label text-sm text-muted mb-1">搜索房间</label>
-                        <div class="input-group">
-                            <input type="text" class="form-control" placeholder="输入房间号或类型..." id="searchInput">
-                            <button class="btn btn-secondary" type="button" id="searchButton">
-                                <i class="fas fa-search"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <label for="buildingFilter" class="form-label text-sm text-muted mb-1">筛选宿舍楼</label>
-                        <select class="form-control" id="buildingFilter">
-                            <option value="">所有宿舍楼</option>
-                        </select>
-                    </div>
-                    <div class="col-md-4 text-md-end">
-                        <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#addRoomModal">
-                            <i class="fas fa-plus-circle"></i> 新增房间
-                        </button>
-                    </div>
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex gap-3 flex-wrap">
+                <div class="input-group" style="max-width: 260px;">
+                    <input type="text" class="form-control" placeholder="搜索房间号或类型..." id="searchInput">
+                    <button class="btn btn-primary" type="button" id="searchButton">
+                        <i class="fas fa-search"></i>
+                    </button>
                 </div>
+                <select class="form-control" id="buildingFilter" style="max-width: 200px;">
+                    <option value="">所有宿舍楼</option>
+                </select>
             </div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRoomModal">
+                <i class="fas fa-plus-circle"></i> 新增房间
+            </button>
         </div>
     </div>
-    
+
     <!-- 房间列表 -->
     <div class="col-12">
-        <div class="card shadow-lg">
-            <div class="card-header bg-gradient">
-                <h5 class="mb-0 text-white">
-                    <i class="fas fa-door-open"></i> 房间列表
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-door-open text-primary mr-2"></i> 房间列表
                 </h5>
             </div>
-            <div class="card-body">
-                <div id="rooms-table-container" class="table-container">
-                    <div class="text-center">
-                        <div class="spinner-border" role="status">
+            <div class="card-body p-0">
+                <div id="rooms-table-container">
+                    <div class="table-empty">
+                        <div class="spinner-border text-primary" role="status">
                             <span class="visually-hidden">加载中...</span>
                         </div>
                     </div>
@@ -103,29 +101,29 @@
 </div>
 
 <!-- 新增房间模态框 -->
-<div class="modal fade" id="addRoomModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="addRoomModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
-        <div class="modal-content rounded-lg shadow-xl">
-            <div class="modal-header bg-gradient text-white">
+        <div class="modal-content">
+            <div class="modal-header">
                 <h5 class="modal-title">
                     <i class="fas fa-plus-circle"></i> 新增房间
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="关闭"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="addRoomForm">
-                <div class="modal-body p-5">
-                    <div class="row g-4">
-                        <div class="col-md-6">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
                             <label for="roomBuilding" class="form-label">所属宿舍楼 <span class="text-danger">*</span></label>
                             <select class="form-control" id="roomBuilding" name="building_id" required>
                                 <option value="">请选择宿舍楼</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 mb-3">
                             <label for="roomNumber" class="form-label">房间号 <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="roomNumber" name="room_number" required placeholder="例如: 301">
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 mb-3">
                             <label for="roomType" class="form-label">房间类型 <span class="text-danger">*</span></label>
                             <select class="form-control" id="roomType" name="room_type" required>
                                 <option value="">请选择类型</option>
@@ -135,21 +133,21 @@
                                 <option value="六人间">六人间</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 mb-3">
                             <label for="roomCapacity" class="form-label">容量 <span class="text-danger">*</span></label>
                             <input type="number" class="form-control" id="roomCapacity" name="capacity" min="1" required placeholder="最大入住人数">
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 mb-3">
                             <label for="roomFloor" class="form-label">楼层</label>
                             <input type="number" class="form-control" id="roomFloor" name="floor" min="1" placeholder="房间所在楼层">
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer bg-light p-4 rounded-b-lg">
-                    <button type="button" class="btn btn-secondary rounded-full px-5" data-bs-dismiss="modal">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         <i class="fas fa-times"></i> 取消
                     </button>
-                    <button type="submit" class="btn btn-primary rounded-full px-5">
+                    <button type="submit" class="btn btn-primary">
                         <i class="fas fa-save"></i> 保存
                     </button>
                 </div>
@@ -159,30 +157,30 @@
 </div>
 
 <!-- 编辑房间模态框 -->
-<div class="modal fade" id="editRoomModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="editRoomModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
-        <div class="modal-content rounded-lg shadow-xl">
-            <div class="modal-header bg-gradient text-white">
+        <div class="modal-content">
+            <div class="modal-header">
                 <h5 class="modal-title">
                     <i class="fas fa-edit"></i> 编辑房间
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="关闭"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="editRoomForm">
-                <div class="modal-body p-5">
+                <div class="modal-body">
                     <input type="hidden" id="editRoomId" name="id">
-                    <div class="row g-4">
-                        <div class="col-md-6">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
                             <label for="editRoomBuilding" class="form-label">所属宿舍楼 <span class="text-danger">*</span></label>
                             <select class="form-control" id="editRoomBuilding" name="building_id" required>
                                 <option value="">请选择宿舍楼</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 mb-3">
                             <label for="editRoomNumber" class="form-label">房间号 <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="editRoomNumber" name="room_number" required placeholder="例如: 301">
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 mb-3">
                             <label for="editRoomType" class="form-label">房间类型 <span class="text-danger">*</span></label>
                             <select class="form-control" id="editRoomType" name="room_type" required>
                                 <option value="">请选择类型</option>
@@ -192,21 +190,21 @@
                                 <option value="六人间">六人间</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 mb-3">
                             <label for="editRoomCapacity" class="form-label">容量 <span class="text-danger">*</span></label>
                             <input type="number" class="form-control" id="editRoomCapacity" name="capacity" min="1" required placeholder="最大入住人数">
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 mb-3">
                             <label for="editRoomFloor" class="form-label">楼层</label>
                             <input type="number" class="form-control" id="editRoomFloor" name="floor" min="1" placeholder="房间所在楼层">
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer bg-light p-4 rounded-b-lg">
-                    <button type="button" class="btn btn-secondary rounded-full px-5" data-bs-dismiss="modal">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         <i class="fas fa-times"></i> 取消
                     </button>
-                    <button type="submit" class="btn btn-primary rounded-full px-5">
+                    <button type="submit" class="btn btn-primary">
                         <i class="fas fa-save"></i> 保存
                     </button>
                 </div>
@@ -216,24 +214,24 @@
 </div>
 
 <!-- 房间详情模态框 -->
-<div class="modal fade" id="roomDetailsModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="roomDetailsModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
-        <div class="modal-content rounded-lg shadow-xl">
-            <div class="modal-header bg-gradient text-white">
+        <div class="modal-content">
+            <div class="modal-header">
                 <h5 class="modal-title">
                     <i class="fas fa-info-circle"></i> 房间详情
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="关闭"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body p-5" id="roomDetailsContent">
+            <div class="modal-body" id="roomDetailsContent">
                 <div class="text-center">
-                    <div class="spinner-border" role="status">
+                    <div class="spinner-border text-primary" role="status">
                         <span class="visually-hidden">加载中...</span>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer bg-light p-4 rounded-b-lg">
-                <button type="button" class="btn btn-secondary rounded-full px-5" data-bs-dismiss="modal">
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                     <i class="fas fa-times"></i> 关闭
                 </button>
             </div>
@@ -263,6 +261,11 @@ $(document).ready(function() {
     
     // 搜索功能
     $('#searchInput').on('input', function() {
+        loadRooms();
+    });
+    
+    // 搜索按钮
+    $('#searchButton').on('click', function() {
         loadRooms();
     });
     
@@ -356,9 +359,10 @@ function updateRoomStatistics(rooms) {
 function displayRooms(rooms) {
     if (rooms.length === 0) {
         $('#rooms-table-container').html(`
-            <div class="text-center py-5">
-                <i class="fas fa-door-open fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">暂无房间数据</h5>
+            <div class="table-empty">
+                <i class="fas fa-door-open"></i>
+                <h4>暂无房间数据</h4>
+                <p>点击"新增房间"按钮开始录入数据</p>
             </div>
         `);
         return;
@@ -366,17 +370,16 @@ function displayRooms(rooms) {
     
     let tableHtml = `
         <div class="table-responsive">
-            <table class="table table-hover">
-                <thead class="table-dark">
+            <table class="table table-hover table-zebra table-animation">
+                <thead>
                     <tr>
-                        <th>宿舍楼</th>
+                        <th>所属楼栋</th>
                         <th>房间号</th>
+                        <th>楼层</th>
                         <th>类型</th>
                         <th>容量</th>
-                        <th>当前人数</th>
+                        <th>已入住</th>
                         <th>入住率</th>
-                        <th>楼层</th>
-                        <th>费用</th>
                         <th>状态</th>
                         <th class="text-center">操作</th>
                     </tr>
@@ -401,6 +404,7 @@ function displayRooms(rooms) {
                 <td>
                     <strong>${room.room_number}</strong>
                 </td>
+                <td>${room.floor_number || '-'}</td>
                 <td>${room.room_type}</td>
                 <td>
                     <span class="badge bg-info">${room.capacity}人</span>
@@ -416,11 +420,9 @@ function displayRooms(rooms) {
                         </div>
                     </div>
                 </td>
-                <td>${room.floor_number || '-'}</td>
-                <td>-</td>
                 <td>${statusBadge}</td>
                 <td class="text-center">
-                    <div class="btn-group" role="group">
+                    <div class="table-actions">
                         <button class="btn btn-sm btn-outline-info" onclick="viewRoomDetails(${room.id})" title="详情">
                             <i class="fas fa-eye"></i>
                         </button>

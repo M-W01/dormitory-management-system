@@ -12,15 +12,15 @@
 {% block content %}
 <div class="row">
     <!-- 操作栏 -->
-    <div class="col-12 mb-3">
-        <div class="d-flex justify-content-between align-items-center">
-            <div class="d-flex">
-                <input type="text" class="form-control form-control-elegant me-2" id="searchInput" placeholder="搜索学生姓名、学号、学院...">
-                <button class="btn btn-primary btn-raised" onclick="searchStudents()">
-                    <i class="fas fa-search"></i> 搜索
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="input-group" style="max-width: 400px;">
+                <input type="text" class="form-control" id="searchInput" placeholder="搜索学生姓名、学号、学院...">
+                <button class="btn btn-primary" onclick="searchStudents()">
+                    <i class="fas fa-search"></i>
                 </button>
             </div>
-            <button class="btn btn-primary btn-raised" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addStudentModal">
                 <i class="fas fa-plus"></i> 添加学生
             </button>
         </div>
@@ -28,54 +28,54 @@
 </div>
 
 <div class="row">
-            <!-- 学生列表 -->
-            <div class="col-12">
-                <div class="card shadow-sm border-0">
-                    <div class="card-header bg-white border-bottom border-light">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0 font-semibold text-dark">
-                                <i class="fas fa-users text-primary mr-2"></i> 学生列表 
-                                <span class="badge bg-primary ms-2 px-2 py-1 rounded-full" id="studentCount">0</span>
-                            </h5>
-                        </div>
-                    </div>
-                    <div class="card-body p-0">
-                        <div id="students-table-container">
-                            <div class="table-loading">
-                                <div class="spinner-border text-primary" role="status">
-                                    <span class="visually-hidden">加载中...</span>
-                                </div>
-                            </div>
+    <!-- 学生列表 -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users text-primary mr-2"></i> 学生列表
+                        <span class="badge bg-primary ms-2" id="studentCount">0</span>
+                    </h5>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div id="students-table-container">
+                    <div class="table-empty">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">加载中...</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
+</div>
 
 <!-- 添加学生模态框 -->
 <div class="modal fade" id="addStudentModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
-        <div class="modal-content modal-content-elegant">
-            <div class="modal-header modal-header-elegant">
+        <div class="modal-content">
+            <div class="modal-header">
                 <h5 class="modal-title">
                     <i class="fas fa-user-plus"></i> 添加学生
                 </h5>
-                <button type="button" class="btn-close btn-close-light" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="addStudentForm">
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="student_id" class="form-label">学号 *</label>
-                            <input type="text" class="form-control form-control-elegant" id="student_id" name="student_id" required>
+                            <input type="text" class="form-control" id="student_id" name="student_id" required>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="name" class="form-label">姓名 *</label>
-                            <input type="text" class="form-control form-control-elegant" id="name" name="name" required>
+                            <input type="text" class="form-control" id="name" name="name" required>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="gender" class="form-label">性别 *</label>
-                            <select class="form-control form-control-elegant" id="gender" name="gender" required>
+                            <select class="form-control" id="gender" name="gender" required>
                                 <option value="">请选择</option>
                                 <option value="male">男</option>
                                 <option value="female">女</option>
@@ -83,15 +83,15 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="college" class="form-label">学院</label>
-                            <input type="text" class="form-control form-control-elegant" id="college" name="college">
+                            <input type="text" class="form-control" id="college" name="college">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="major" class="form-label">专业</label>
-                            <input type="text" class="form-control form-control-elegant" id="major" name="major">
+                            <input type="text" class="form-control" id="major" name="major">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="grade" class="form-label">年级</label>
-                            <select class="form-control form-control-elegant" id="grade" name="grade">
+                            <select class="form-control" id="grade" name="grade">
                                 <option value="大一">大一</option>
                                 <option value="大二">大二</option>
                                 <option value="大三">大三</option>
@@ -103,25 +103,25 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="phone" class="form-label">联系电话</label>
-                            <input type="text" class="form-control form-control-elegant" id="phone" name="phone">
+                            <input type="text" class="form-control" id="phone" name="phone">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="email" class="form-label">邮箱</label>
-                            <input type="email" class="form-control form-control-elegant" id="email" name="email">
+                            <input type="email" class="form-control" id="email" name="email">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="emergency_contact" class="form-label">紧急联系人</label>
-                            <input type="text" class="form-control form-control-elegant" id="emergency_contact" name="emergency_contact">
+                            <input type="text" class="form-control" id="emergency_contact" name="emergency_contact">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="emergency_phone" class="form-label">紧急联系电话</label>
-                            <input type="text" class="form-control form-control-elegant" id="emergency_phone" name="emergency_phone">
+                            <input type="text" class="form-control" id="emergency_phone" name="emergency_phone">
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-outline" data-bs-dismiss="modal">取消</button>
-                    <button type="submit" class="btn btn-primary btn-raised">添加学生</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">添加学生</button>
                 </div>
             </form>
         </div>
@@ -131,12 +131,12 @@
 <!-- 编辑学生模态框 -->
 <div class="modal fade" id="editStudentModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
-        <div class="modal-content modal-content-elegant">
-            <div class="modal-header modal-header-elegant">
+        <div class="modal-content">
+            <div class="modal-header">
                 <h5 class="modal-title">
                     <i class="fas fa-edit"></i> 编辑学生信息
                 </h5>
-                <button type="button" class="btn-close btn-close-light" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="editStudentForm">
                 <div class="modal-body">
@@ -144,15 +144,15 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="edit_student_id_display" class="form-label">学号 *</label>
-                            <input type="text" class="form-control form-control-elegant form-control-disabled" id="edit_student_id_display" required readonly>
+                            <input type="text" class="form-control" id="edit_student_id_display" required readonly>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="edit_name" class="form-label">姓名 *</label>
-                            <input type="text" class="form-control form-control-elegant" id="edit_name" name="name" required>
+                            <input type="text" class="form-control" id="edit_name" name="name" required>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="edit_gender" class="form-label">性别 *</label>
-                            <select class="form-control form-control-elegant" id="edit_gender" name="gender" required>
+                            <select class="form-control" id="edit_gender" name="gender" required>
                                 <option value="">请选择</option>
                                 <option value="male">男</option>
                                 <option value="female">女</option>
@@ -160,15 +160,15 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="edit_college" class="form-label">学院</label>
-                            <input type="text" class="form-control form-control-elegant" id="edit_college" name="college">
+                            <input type="text" class="form-control" id="edit_college" name="college">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="edit_major" class="form-label">专业</label>
-                            <input type="text" class="form-control form-control-elegant" id="edit_major" name="major">
+                            <input type="text" class="form-control" id="edit_major" name="major">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="edit_grade" class="form-label">年级</label>
-                            <select class="form-control form-control-elegant" id="edit_grade" name="grade">
+                            <select class="form-control" id="edit_grade" name="grade">
                                 <option value="大一">大一</option>
                                 <option value="大二">大二</option>
                                 <option value="大三">大三</option>
@@ -180,23 +180,23 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="edit_phone" class="form-label">联系电话</label>
-                            <input type="text" class="form-control form-control-elegant" id="edit_phone" name="phone">
+                            <input type="text" class="form-control" id="edit_phone" name="phone">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="edit_email" class="form-label">邮箱</label>
-                            <input type="email" class="form-control form-control-elegant" id="edit_email" name="email">
+                            <input type="email" class="form-control" id="edit_email" name="email">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="edit_emergency_contact" class="form-label">紧急联系人</label>
-                            <input type="text" class="form-control form-control-elegant" id="edit_emergency_contact" name="emergency_contact">
+                            <input type="text" class="form-control" id="edit_emergency_contact" name="emergency_contact">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="edit_emergency_phone" class="form-label">紧急联系电话</label>
-                            <input type="text" class="form-control form-control-elegant" id="edit_emergency_phone" name="emergency_phone">
+                            <input type="text" class="form-control" id="edit_emergency_phone" name="emergency_phone">
                         </div>
                         <div class="col-md-12 mb-3">
                             <label for="edit_status" class="form-label">状态</label>
-                            <select class="form-control form-control-elegant" id="edit_status" name="status">
+                            <select class="form-control" id="edit_status" name="status">
                                 <option value="active">在校</option>
                                 <option value="graduated">毕业</option>
                                 <option value="transferred">转学</option>
@@ -206,8 +206,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-outline" data-bs-dismiss="modal">取消</button>
-                    <button type="submit" class="btn btn-primary btn-raised">保存修改</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存修改</button>
                 </div>
             </form>
         </div>
@@ -266,14 +266,13 @@ $(document).ready(function() {
 });
 
 function loadStudents() {
+    // 骨架屏加载态
     $('#students-table-container').html(`
-        <div class="text-center">
-            <div class="spinner-border" role="status">
-                <span class="visually-hidden">加载中...</span>
-            </div>
+        <div class="p-3">
+            ${Array.from({length: 5}, () => '<div class="skeleton skeleton-row"></div>').join('')}
         </div>
     `);
-    
+
     $.ajax({
         url: '/api/students',
         method: 'GET',
@@ -284,7 +283,14 @@ function loadStudents() {
         },
         error: function() {
             $('#students-table-container').html(`
-                <div class="alert alert-danger">加载学生列表失败</div>
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="fas fa-plug"></i></div>
+                    <div class="empty-state-title">加载失败</div>
+                    <div class="empty-state-description">无法加载学生列表，请检查网络连接</div>
+                    <div class="empty-state-actions">
+                        <button class="btn btn-sm btn-subtle" onclick="loadStudents()"><i class="fas fa-redo"></i> 重试</button>
+                    </div>
+                </div>
             `);
         }
     });
@@ -293,11 +299,14 @@ function loadStudents() {
 function displayStudents(students) {
     if (students.length === 0) {
         $('#students-table-container').html(`
-            <div class="table-empty">
-                <div class="py-5">
-                    <i class="fas fa-user-graduate fa-5x text-muted mb-4"></i>
-                    <h4 class="text-muted font-medium mb-2">暂无学生数据</h4>
-                    <p class="text-secondary">点击"添加学生"按钮开始录入数据</p>
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-user-graduate"></i></div>
+                <div class="empty-state-title">暂无学生数据</div>
+                <div class="empty-state-description">点击下方"添加学生"按钮开始录入学生信息</div>
+                <div class="empty-state-actions">
+                    <button class="btn btn-sm btn-subtle" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                        <i class="fas fa-plus"></i> 添加学生
+                    </button>
                 </div>
             </div>
         `);
@@ -315,7 +324,7 @@ function displayStudents(students) {
                         <th class="sortable">学院</th>
                         <th class="sortable">专业</th>
                         <th>年级</th>
-                        <th>联系电话</th>
+                        <th>手机号</th>
                         <th>状态</th>
                         <th class="text-center">操作</th>
                     </tr>
@@ -339,10 +348,10 @@ function displayStudents(students) {
                 <td>${statusBadge}</td>
                 <td class="text-center">
                     <div class="table-actions">
-                        <button class="btn btn-sm btn-primary" onclick="editStudent(${student.id})" data-toggle="tooltip" title="编辑学生信息">
+                        <button class="btn btn-sm btn-outline-primary" onclick="editStudent(${student.id})" title="编辑">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button class="btn btn-sm btn-danger" onclick="deleteStudent(${student.id}, '${student.name}')" data-toggle="tooltip" title="删除学生信息">
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteStudent(${student.id}, '${student.name}')" title="删除">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -362,12 +371,12 @@ function displayStudents(students) {
 
 function getStatusBadge(status) {
     const badges = {
-        'active': '<span class="table-status-badge bg-success text-white"><i class="fas fa-check-circle"></i> 在校</span>',
-        'graduated': '<span class="table-status-badge bg-secondary text-white"><i class="fas fa-graduation-cap"></i> 毕业</span>',
-        'transferred': '<span class="table-status-badge bg-warning text-dark"><i class="fas fa-exchange-alt"></i> 转学</span>',
-        'suspended': '<span class="table-status-badge bg-danger text-white"><i class="fas fa-pause-circle"></i> 休学</span>'
+        'active': '<span class="badge bg-success"><i class="fas fa-check-circle"></i> 在校</span>',
+        'graduated': '<span class="badge bg-secondary"><i class="fas fa-graduation-cap"></i> 毕业</span>',
+        'transferred': '<span class="badge bg-warning"><i class="fas fa-exchange-alt"></i> 转学</span>',
+        'suspended': '<span class="badge bg-danger"><i class="fas fa-pause-circle"></i> 休学</span>'
     };
-    return badges[status] || '<span class="table-status-badge bg-secondary text-white"><i class="fas fa-question-circle"></i> 未知</span>';
+    return badges[status] || '<span class="badge bg-secondary"><i class="fas fa-question-circle"></i> 未知</span>';
 }
 
 function searchStudents() {

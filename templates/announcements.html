@@ -44,8 +44,8 @@
 <div class="row">
     <div class="col-12 mb-3">
         <div class="d-flex justify-content-between align-items-center">
-            <div class="d-flex">
-                <select class="form-control me-2" id="statusFilter" style="width: 200px;">
+            <div class="d-flex gap-2">
+                <select class="form-control" id="statusFilter" style="width: 200px;">
                     <option value="">全部状态</option>
                     <option value="published">已发布</option>
                     <option value="draft">草稿</option>
@@ -65,7 +65,9 @@
             </div>
             <div class="card-body">
                 <div id="announcements-table-container">
-                    <div class="text-center"><div class="spinner-border" role="status"></div></div>
+                    <div class="text-center py-4">
+                        <div class="loader loader-sm" role="status"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -78,7 +80,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><i class="fas fa-plus-circle"></i> 新增公告</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"><i class="fas fa-times"></i></button>
             </div>
             <form id="addAnnouncementForm">
                 <div class="modal-body">
@@ -140,7 +142,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><i class="fas fa-edit"></i> 编辑公告</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"><i class="fas fa-times"></i></button>
             </div>
             <form id="editAnnouncementForm">
                 <div class="modal-body">
@@ -231,6 +233,9 @@ function loadAnnouncements() {
         success: function(response) {
             displayAnnouncements(response);
             updateStats(response);
+        },
+        error: function(xhr) {
+            handleAjaxError(xhr, '加载公告失败');
         }
     });
 }
@@ -243,11 +248,11 @@ function updateStats(data) {
 }
 
 function displayAnnouncements(announcements) {
-    if (announcements.length === 0) {
+    if (!announcements || announcements.length === 0) {
         $('#announcements-table-container').html(`
-            <div class="text-center py-5">
-                <i class="fas fa-bullhorn fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">暂无公告</h5>
+            <div class="empty-state">
+                <i class="fas fa-bullhorn"></i>
+                <h4>暂无公告</h4>
             </div>
         `);
         return;
@@ -256,23 +261,32 @@ function displayAnnouncements(announcements) {
     const typeNames = {
         'general': '普通', 'urgent': '紧急', 'maintenance': '维修', 'event': '活动'
     };
+    const priorityBadges = {
+        'low': '<span class="badge bg-info">低</span>',
+        'medium': '<span class="badge bg-warning">中</span>',
+        'high': '<span class="badge bg-danger">高</span>'
+    };
     const statusBadges = {
         'published': '<span class="badge bg-success">已发布</span>',
         'draft': '<span class="badge bg-warning">草稿</span>',
         'archived': '<span class="badge bg-secondary">已归档</span>'
     };
+    const targetNames = {
+        'all': '所有人', 'students': '学生', 'administrators': '管理员'
+    };
 
     let html = `<div class="table-responsive"><table class="table table-hover">
-        <thead class="table-dark"><tr>
-            <th>标题</th><th>类型</th><th>内容</th><th>发布人</th>
-            <th>发布日期</th><th>状态</th><th>操作</th>
+        <thead><tr>
+            <th>标题</th><th>类型</th><th>优先级</th><th>目标群体</th>
+            <th>发布人</th><th>发布日期</th><th>状态</th><th>操作</th>
         </tr></thead><tbody>`;
 
     announcements.forEach(a => {
         html += `<tr>
             <td><strong>${a.title}</strong></td>
             <td>${typeNames[a.type] || a.type}</td>
-            <td>${(a.content || '').substring(0, 40)}...</td>
+            <td>${priorityBadges[a.priority] || a.priority}</td>
+            <td>${targetNames[a.target_audience] || a.target_audience || '-'}</td>
             <td>${a.created_by || '-'}</td>
             <td>${a.published_at ? a.published_at.substring(0, 10) : '-'}</td>
             <td>${statusBadges[a.status] || a.status}</td>
@@ -301,23 +315,26 @@ function addAnnouncement() {
     };
 
     if (!data.title || !data.content) {
-        showAlert('请填写标题和内容', 'warning');
+        showToast('请填写标题和内容', 'warning');
         return;
     }
 
+    showLoading();
     $.ajax({
         url: '/api/announcements',
         method: 'POST',
         contentType: 'application/json',
         data: JSON.stringify(data),
         success: function() {
+            hideLoading();
             $('#addAnnouncementModal').modal('hide');
             $('#addAnnouncementForm')[0].reset();
-            showAlert('公告添加成功', 'success');
+            showToast('公告添加成功', 'success');
             loadAnnouncements();
         },
         error: function(xhr) {
-            showAlert(xhr.responseJSON?.error || '添加失败', 'danger');
+            hideLoading();
+            handleAjaxError(xhr, '添加失败');
         }
     });
 }
@@ -327,7 +344,7 @@ function editAnnouncement(id) {
         url: '/api/announcements',
         method: 'GET',
         success: function(records) {
-            const a = records.find(r => r.id === id);
+            const a = records.find(x => x.id === id);
             if (!a) return;
             $('#editAnnouncementId').val(a.id);
             $('#editAnnouncementTitle').val(a.title);
@@ -337,6 +354,9 @@ function editAnnouncement(id) {
             $('#editAnnouncementTarget').val(a.target_audience);
             $('#editAnnouncementStatus').val(a.status);
             $('#editAnnouncementModal').modal('show');
+        },
+        error: function(xhr) {
+            handleAjaxError(xhr, '加载公告失败');
         }
     });
 }
@@ -352,41 +372,42 @@ function updateAnnouncement() {
         status: $('#editAnnouncementStatus').val()
     };
 
+    showLoading();
     $.ajax({
         url: `/api/announcements/${id}`,
         method: 'PUT',
         contentType: 'application/json',
         data: JSON.stringify(data),
         success: function() {
+            hideLoading();
             $('#editAnnouncementModal').modal('hide');
-            showAlert('公告更新成功', 'success');
+            showToast('公告更新成功', 'success');
             loadAnnouncements();
         },
         error: function(xhr) {
-            showAlert(xhr.responseJSON?.error || '更新失败', 'danger');
+            hideLoading();
+            handleAjaxError(xhr, '更新失败');
         }
     });
 }
 
 function deleteAnnouncementRecord(id) {
-    if (!confirm('确定要删除这条公告吗？')) return;
-    $.ajax({
-        url: `/api/announcements/${id}`,
-        method: 'DELETE',
-        success: function() {
-            showAlert('公告删除成功', 'success');
-            loadAnnouncements();
-        },
-        error: function(xhr) {
-            showAlert(xhr.responseJSON?.error || '删除失败', 'danger');
-        }
+    showConfirm('删除记录', '确定要删除这条公告吗？', function() {
+        showLoading();
+        $.ajax({
+            url: `/api/announcements/${id}`,
+            method: 'DELETE',
+            success: function() {
+                hideLoading();
+                showToast('公告删除成功', 'success');
+                loadAnnouncements();
+            },
+            error: function(xhr) {
+                hideLoading();
+                handleAjaxError(xhr, '删除失败');
+            }
+        });
     });
-}
-
-function showAlert(message, type) {
-    const html = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
-    $('#alert-container').html(html);
-    setTimeout(() => { $('.alert').fadeOut(); }, 5000);
 }
 </script>
 {% endblock %}

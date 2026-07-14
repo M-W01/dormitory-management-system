@@ -16,7 +16,7 @@
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0">
-                    <i class="fas fa-bed"></i> 办理入住
+                    <i class="fas fa-bed text-success mr-2"></i> 办理入住
                 </h5>
             </div>
             <div class="card-body">
@@ -57,13 +57,13 @@
             </div>
         </div>
     </div>
-    
+
     <!-- 办理退房 -->
     <div class="col-md-6 mb-4">
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0">
-                    <i class="fas fa-door-open"></i> 办理退房
+                    <i class="fas fa-door-open text-warning mr-2"></i> 办理退房
                 </h5>
             </div>
             <div class="card-body">
@@ -93,13 +93,13 @@
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0">
-                    <i class="fas fa-list"></i> 当前住宿列表
+                    <i class="fas fa-list text-primary mr-2"></i> 当前住宿列表
                 </h5>
             </div>
-            <div class="card-body">
+            <div class="card-body p-0">
                 <div id="accommodations-table-container">
-                    <div class="text-center">
-                        <div class="spinner-border" role="status">
+                    <div class="table-empty">
+                        <div class="spinner-border text-primary" role="status">
                             <span class="visually-hidden">加载中...</span>
                         </div>
                     </div>
@@ -166,9 +166,10 @@ function loadCurrentAccommodations() {
 function displayAccommodations(accommodations) {
     if (accommodations.length === 0) {
         $('#accommodations-table-container').html(`
-            <div class="text-center py-5">
-                <i class="fas fa-bed fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">暂无住宿记录</h5>
+            <div class="table-empty">
+                <i class="fas fa-bed"></i>
+                <h4>暂无住宿记录</h4>
+                <p>使用上方表单办理入住</p>
             </div>
         `);
         return;
@@ -176,14 +177,15 @@ function displayAccommodations(accommodations) {
     
     let tableHtml = `
         <div class="table-responsive">
-            <table class="table table-hover">
-                <thead class="table-dark">
+            <table class="table table-hover table-zebra table-animation">
+                <thead>
                     <tr>
                         <th>学生</th>
                         <th>房间</th>
                         <th>入住日期</th>
                         <th>入住时长</th>
-                        <th>操作</th>
+                        <th>状态</th>
+                        <th class="text-center">操作</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -209,9 +211,14 @@ function displayAccommodations(accommodations) {
                     <span class="badge bg-info">${daysDiff} 天</span>
                 </td>
                 <td>
-                    <button class="btn btn-sm btn-warning" onclick="prepareCheckout(${acc.id})">
-                        <i class="fas fa-sign-out-alt"></i> 退房
-                    </button>
+                    <span class="badge bg-success">入住中</span>
+                </td>
+                <td class="text-center">
+                    <div class="table-actions">
+                        <button class="btn btn-sm btn-outline-warning" onclick="prepareCheckout(${acc.id})" title="退房">
+                            <i class="fas fa-sign-out-alt"></i> 退房
+                        </button>
+                    </div>
                 </td>
             </tr>
         `;

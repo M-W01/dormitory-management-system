@@ -44,8 +44,8 @@
 <div class="row">
     <div class="col-12 mb-3">
         <div class="d-flex justify-content-between align-items-center">
-            <div class="d-flex">
-                <select class="form-control me-2" id="statusFilter" style="width: 200px;">
+            <div class="d-flex gap-2">
+                <select class="form-control" id="statusFilter" style="width: 200px;">
                     <option value="">全部状态</option>
                     <option value="pending">待缴费</option>
                     <option value="paid">已缴费</option>
@@ -65,7 +65,9 @@
             </div>
             <div class="card-body">
                 <div id="fees-table-container">
-                    <div class="text-center"><div class="spinner-border" role="status"></div></div>
+                    <div class="text-center py-4">
+                        <div class="loader loader-sm" role="status"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -78,7 +80,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><i class="fas fa-plus-circle"></i> 新增费用记录</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"><i class="fas fa-times"></i></button>
             </div>
             <form id="addFeeForm">
                 <div class="modal-body">
@@ -176,6 +178,9 @@ function loadFees() {
         success: function(response) {
             displayFees(response);
             updateStats(response);
+        },
+        error: function(xhr) {
+            handleAjaxError(xhr, '加载费用记录失败');
         }
     });
 }
@@ -188,11 +193,11 @@ function updateStats(data) {
 }
 
 function displayFees(fees) {
-    if (fees.length === 0) {
+    if (!fees || fees.length === 0) {
         $('#fees-table-container').html(`
-            <div class="text-center py-5">
-                <i class="fas fa-money-bill fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">暂无费用记录</h5>
+            <div class="empty-state">
+                <i class="fas fa-money-bill"></i>
+                <h4>暂无费用记录</h4>
             </div>
         `);
         return;
@@ -206,7 +211,7 @@ function displayFees(fees) {
     };
 
     let html = `<div class="table-responsive"><table class="table table-hover">
-        <thead class="table-dark"><tr>
+        <thead><tr>
             <th>学生</th><th>费用类型</th><th>金额</th><th>截止日期</th>
             <th>缴费日期</th><th>缴费方式</th><th>状态</th><th>操作</th>
         </tr></thead><tbody>`;
@@ -220,7 +225,7 @@ function displayFees(fees) {
         }[f.status] || f.status;
 
         html += `<tr>
-            <td><strong>${studentInfo.name || '-'}</strong><br><small class="text-muted">${studentInfo.student_id || ''}</small></td>
+            <td><strong>${studentInfo.name || '-'}</strong><br><small style="color: var(--text-muted);">${studentInfo.student_id || ''}</small></td>
             <td>${feeTypeNames[f.fee_type] || f.fee_type}</td>
             <td><strong>¥${f.amount.toFixed(2)}</strong></td>
             <td>${f.due_date}</td>
@@ -251,64 +256,68 @@ function addFee() {
     };
 
     if (!data.student_id || !data.fee_type || !data.amount || !data.due_date) {
-        showAlert('请填写必填字段', 'warning');
+        showToast('请填写必填字段', 'warning');
         return;
     }
 
+    showLoading();
     $.ajax({
         url: '/api/fees',
         method: 'POST',
         contentType: 'application/json',
         data: JSON.stringify(data),
         success: function() {
+            hideLoading();
             $('#addFeeModal').modal('hide');
             $('#addFeeForm')[0].reset();
-            showAlert('费用记录添加成功', 'success');
+            showToast('费用记录添加成功', 'success');
             loadFees();
         },
         error: function(xhr) {
-            showAlert(xhr.responseJSON?.error || '添加失败', 'danger');
+            hideLoading();
+            handleAjaxError(xhr, '添加失败');
         }
     });
 }
 
 function payFee(id) {
-    if (!confirm('确认该费用已缴费？')) return;
-
-    $.ajax({
-        url: `/api/fees/${id}/pay`,
-        method: 'POST',
-        contentType: 'application/json',
-        data: JSON.stringify({ payment_method: 'cash' }),
-        success: function() {
-            showAlert('缴费成功', 'success');
-            loadFees();
-        },
-        error: function(xhr) {
-            showAlert(xhr.responseJSON?.error || '缴费失败', 'danger');
-        }
+    showConfirm('确认缴费', '确认该费用已缴费？', function() {
+        showLoading();
+        $.ajax({
+            url: `/api/fees/${id}/pay`,
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ payment_method: 'cash' }),
+            success: function() {
+                hideLoading();
+                showToast('缴费成功', 'success');
+                loadFees();
+            },
+            error: function(xhr) {
+                hideLoading();
+                handleAjaxError(xhr, '缴费失败');
+            }
+        });
     });
 }
 
 function deleteFeeRecord(id) {
-    if (!confirm('确定要删除这条费用记录吗？')) return;
-    $.ajax({
-        url: `/api/fees/${id}`,
-        method: 'DELETE',
-        success: function() {
-            showAlert('费用记录删除成功', 'success');
-            loadFees();
-        },
-        error: function(xhr) {
-            showAlert(xhr.responseJSON?.error || '删除失败', 'danger');
-        }
+    showConfirm('删除记录', '确定要删除这条费用记录吗？', function() {
+        showLoading();
+        $.ajax({
+            url: `/api/fees/${id}`,
+            method: 'DELETE',
+            success: function() {
+                hideLoading();
+                showToast('费用记录删除成功', 'success');
+                loadFees();
+            },
+            error: function(xhr) {
+                hideLoading();
+                handleAjaxError(xhr, '删除失败');
+            }
+        });
     });
-}
-
-function showAlert(message, type) {
-    const html = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
-    $('#alert-container').html(html);
-    setTimeout(() => { $('.alert').fadeOut(); }, 5000);
 }
 </script>
 {% endblock %}

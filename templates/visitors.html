@@ -1,203 +1,150 @@
 {% extends "base.html" %}
 
-{% block title %}访客登记 - 宿舍管理系统{% endblock %}
+{% block title %}访客管理 - 宿舍管理系统{% endblock %}
 
-{% block page_title %}访客登记{% endblock %}
+{% block page_title %}访客管理{% endblock %}
 
 {% block breadcrumb %}
     <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">首页</a></li>
-    <li class="breadcrumb-item active">访客登记</li>
+    <li class="breadcrumb-item active">访客管理</li>
 {% endblock %}
 
 {% block content %}
 <div class="row">
-    <!-- 统计卡片 -->
     <div class="col-md-3 mb-4">
-        <div class="card text-white bg-primary">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="card-title">今日访客</h6>
-                        <h3 class="mb-0" id="todayVisitors">0</h3>
-                    </div>
-                    <div class="opacity-75">
-                        <i class="fas fa-users fa-2x"></i>
-                    </div>
-                </div>
+        <div class="stats-card">
+            <div class="stats-card-icon" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                <i class="fas fa-users text-white"></i>
             </div>
+            <div class="stats-card-value" id="todayVisitors">0</div>
+            <div class="stats-card-label">今日访客</div>
         </div>
     </div>
     <div class="col-md-3 mb-4">
-        <div class="card text-white bg-success">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="card-title">当前在访</h6>
-                        <h3 class="mb-0" id="currentVisitors">0</h3>
-                    </div>
-                    <div class="opacity-75">
-                        <i class="fas fa-user-clock fa-2x"></i>
-                    </div>
-                </div>
+        <div class="stats-card">
+            <div class="stats-card-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <i class="fas fa-user-clock text-white"></i>
             </div>
+            <div class="stats-card-value" id="currentVisitors">0</div>
+            <div class="stats-card-label">当前在访</div>
         </div>
     </div>
     <div class="col-md-3 mb-4">
-        <div class="card text-white bg-warning">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="card-title">本月访客</h6>
-                        <h3 class="mb-0" id="monthVisitors">0</h3>
-                    </div>
-                    <div class="opacity-75">
-                        <i class="fas fa-calendar-alt fa-2x"></i>
-                    </div>
-                </div>
+        <div class="stats-card">
+            <div class="stats-card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <i class="fas fa-calendar-alt text-white"></i>
             </div>
+            <div class="stats-card-value" id="monthVisitors">0</div>
+            <div class="stats-card-label">本月访客</div>
         </div>
     </div>
     <div class="col-md-3 mb-4">
-        <div class="card text-white bg-info">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <h6 class="card-title">总访客数</h6>
-                        <h3 class="mb-0" id="totalVisitors">0</h3>
-                    </div>
-                    <div class="opacity-75">
-                        <i class="fas fa-chart-bar fa-2x"></i>
-                    </div>
-                </div>
+        <div class="stats-card">
+            <div class="stats-card-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+                <i class="fas fa-chart-bar text-white"></i>
             </div>
+            <div class="stats-card-value" id="totalVisitors">0</div>
+            <div class="stats-card-label">总访客数</div>
         </div>
     </div>
 </div>
 
 <div class="row">
-    <!-- 访客登记 -->
-    <div class="col-md-6 mb-4">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">
-                    <i class="fas fa-user-plus"></i> 访客登记
-                </h5>
-            </div>
-            <div class="card-body">
-                <form id="visitorForm">
-                    <div class="mb-3">
-                        <label for="visitorName" class="form-label">访客姓名 <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="visitorName" name="visitor_name" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="visitorPhone" class="form-label">联系电话 <span class="text-danger">*</span></label>
-                        <input type="tel" class="form-control" id="visitorPhone" name="phone" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="visitorId" class="form-label">身份证号</label>
-                        <input type="text" class="form-control" id="visitorId" name="id_number">
-                    </div>
-                    <div class="mb-3">
-                        <label for="studentSelect" class="form-label">被访学生 <span class="text-danger">*</span></label>
-                        <select class="form-control" id="studentSelect" name="student_id" required>
-                            <option value="">请选择学生</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="visitPurpose" class="form-label">访问目的 <span class="text-danger">*</span></label>
-                        <select class="form-control" id="visitPurpose" name="purpose" required>
-                            <option value="">请选择目的</option>
-                            <option value="探访朋友">探访朋友</option>
-                            <option value="家长来访">家长来访</option>
-                            <option value="业务办理">业务办理</option>
-                            <option value="维修服务">维修服务</option>
-                            <option value="其他">其他</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="visitNotes" class="form-label">备注</label>
-                        <textarea class="form-control" id="visitNotes" name="notes" rows="3"></textarea>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">登记时间</label>
-                        <input type="text" class="form-control" id="currentTime" readonly>
-                    </div>
-                    <button type="submit" class="btn btn-success w-100">
-                        <i class="fas fa-check"></i> 访客登记
+    <div class="col-12 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex gap-2">
+                <select class="form-control" id="statusFilter" style="width: 160px;">
+                    <option value="">全部状态</option>
+                    <option value="checked_in">在访中</option>
+                    <option value="checked_out">已签离</option>
+                </select>
+                <input type="date" class="form-control" id="dateFilter">
+                <div class="input-group" style="width: 260px;">
+                    <input type="text" class="form-control" placeholder="搜索访客..." id="searchInput">
+                    <button class="btn btn-outline-secondary" type="button" onclick="loadVisitors()">
+                        <i class="fas fa-search"></i>
                     </button>
-                </form>
+                </div>
             </div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addVisitorModal">
+                <i class="fas fa-plus"></i> 访客登记
+            </button>
         </div>
     </div>
-    
-    <!-- 访客签离 -->
-    <div class="col-md-6 mb-4">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">
-                    <i class="fas fa-sign-out-alt"></i> 访客签离
-                </h5>
-            </div>
-            <div class="card-body">
-                <form id="visitorCheckoutForm">
-                    <div class="mb-3">
-                        <label for="visitorSelect" class="form-label">选择访客</label>
-                        <select class="form-control" id="visitorSelect" name="visitor_id">
-                            <option value="">请选择访客</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="checkoutTime" class="form-label">签离时间</label>
-                        <input type="text" class="form-control" id="checkoutTime" readonly>
-                    </div>
-                    <button type="submit" class="btn btn-warning w-100">
-                        <i class="fas fa-sign-out-alt"></i> 访客签离
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
 
-<div class="row">
-    <!-- 访客记录列表 -->
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">
-                    <i class="fas fa-list"></i> 访客记录
-                </h5>
+                <h5 class="mb-0"><i class="fas fa-list"></i> 访客记录</h5>
             </div>
             <div class="card-body">
-                <div class="row mb-3">
-                    <div class="col-md-4">
-                        <select class="form-control" id="statusFilter">
-                            <option value="">全部状态</option>
-                            <option value="checked_in">已登记</option>
-                            <option value="checked_out">已签离</option>
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <input type="date" class="form-control" id="dateFilter">
-                    </div>
-                    <div class="col-md-4">
-                        <div class="input-group">
-                            <input type="text" class="form-control" placeholder="搜索访客..." id="searchInput">
-                            <button class="btn btn-outline-secondary" type="button">
-                                <i class="fas fa-search"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                
                 <div id="visitors-table-container">
-                    <div class="text-center">
-                        <div class="spinner-border" role="status">
-                            <span class="visually-hidden">加载中...</span>
-                        </div>
+                    <div class="text-center py-4">
+                        <div class="loader loader-sm" role="status"></div>
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- 访客登记模态框 -->
+<div class="modal fade" id="addVisitorModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-user-plus"></i> 访客登记</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="visitorForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="visitorName" class="form-label">访客姓名 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="visitorName" name="visitor_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="visitorPhone" class="form-label">联系电话 <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" id="visitorPhone" name="phone" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="visitorId" class="form-label">身份证号</label>
+                            <input type="text" class="form-control" id="visitorId" name="id_number">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="studentSelect" class="form-label">被访学生 <span class="text-danger">*</span></label>
+                            <select class="form-control" id="studentSelect" name="student_id" required>
+                                <option value="">请选择学生</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="visitPurpose" class="form-label">访问目的 <span class="text-danger">*</span></label>
+                            <select class="form-control" id="visitPurpose" name="purpose" required>
+                                <option value="">请选择目的</option>
+                                <option value="探访朋友">探访朋友</option>
+                                <option value="家长来访">家长来访</option>
+                                <option value="业务办理">业务办理</option>
+                                <option value="维修服务">维修服务</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">登记时间</label>
+                            <input type="text" class="form-control" id="currentTime" readonly>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="visitNotes" class="form-label">备注</label>
+                            <textarea class="form-control" id="visitNotes" name="notes" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> 登记
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -211,29 +158,20 @@ $(document).ready(function() {
     loadStatistics();
     updateCurrentTime();
 
-    // 每分钟更新时间
     setInterval(updateCurrentTime, 60000);
 
-    // 访客登记表单提交
     $('#visitorForm').on('submit', function(e) {
         e.preventDefault();
         registerVisitor();
     });
 
-    // 访客签离表单提交
-    $('#visitorCheckoutForm').on('submit', function(e) {
-        e.preventDefault();
-        checkoutVisitor();
-    });
-
-    // 筛选器
     $('#statusFilter, #dateFilter').on('change', function() {
         loadVisitors();
     });
 
-    $('#searchInput').on('input', function() {
+    $('#searchInput').on('input', debounce(function() {
         loadVisitors();
-    });
+    }, 300));
 });
 
 function updateCurrentTime() {
@@ -247,13 +185,9 @@ function updateCurrentTime() {
         second: '2-digit'
     });
     $('#currentTime').val(timeString);
-    $('#checkoutTime').val(timeString);
 }
 
 function loadStatistics() {
-    const today = new Date().toISOString().split('T')[0];
-    const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
-    
     $.ajax({
         url: '/api/visitors/statistics',
         method: 'GET',
@@ -302,17 +236,19 @@ function loadVisitors() {
         data: params,
         success: function(response) {
             displayVisitors(response);
-            displayCurrentVisitors(response);
+        },
+        error: function(xhr) {
+            handleAjaxError(xhr, '加载访客记录失败');
         }
     });
 }
 
 function displayVisitors(visitors) {
-    if (visitors.length === 0) {
+    if (!visitors || visitors.length === 0) {
         $('#visitors-table-container').html(`
-            <div class="text-center py-5">
-                <i class="fas fa-users fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">暂无访客记录</h5>
+            <div class="empty-state">
+                <i class="fas fa-users"></i>
+                <h4>暂无访客记录</h4>
             </div>
         `);
         return;
@@ -321,7 +257,7 @@ function displayVisitors(visitors) {
     let tableHtml = `
         <div class="table-responsive">
             <table class="table table-hover">
-                <thead class="table-dark">
+                <thead>
                     <tr>
                         <th>访客姓名</th>
                         <th>联系电话</th>
@@ -329,7 +265,7 @@ function displayVisitors(visitors) {
                         <th>访问目的</th>
                         <th>访问日期</th>
                         <th>访问时间</th>
-                        <th>离校时间</th>
+                        <th>离开时间</th>
                         <th>状态</th>
                         <th>操作</th>
                     </tr>
@@ -339,21 +275,21 @@ function displayVisitors(visitors) {
 
     visitors.forEach(visitor => {
         const hasLeft = !!visitor.leave_time;
-        const statusBadge = hasLeft ?
-            '<span class="badge bg-success">已签离</span>' :
-            '<span class="badge bg-warning">在访中</span>';
+        const statusBadge = hasLeft
+            ? '<span class="badge bg-success">已签离</span>'
+            : '<span class="badge bg-warning">在访中</span>';
         const studentInfo = visitor.student_visited || {};
 
         tableHtml += `
             <tr>
                 <td>
                     <strong>${visitor.visitor_name}</strong><br>
-                    <small class="text-muted">${visitor.id_card || '未提供身份证'}</small>
+                    <small style="color: var(--text-muted);">${visitor.id_card || '未提供身份证'}</small>
                 </td>
                 <td>${visitor.visitor_phone || '-'}</td>
                 <td>
                     ${studentInfo.name || '-'}<br>
-                    <small class="text-muted">${studentInfo.student_id || ''}</small>
+                    <small style="color: var(--text-muted);">${studentInfo.student_id || ''}</small>
                 </td>
                 <td>${visitor.visit_purpose || '-'}</td>
                 <td>${visitor.visit_date || '-'}</td>
@@ -361,14 +297,16 @@ function displayVisitors(visitors) {
                 <td>${visitor.leave_time || '-'}</td>
                 <td>${statusBadge}</td>
                 <td>
-                    ${!hasLeft ?
-                        `<button class="btn btn-sm btn-warning" onclick="quickCheckout(${visitor.id})">
-                            <i class="fas fa-sign-out-alt"></i> 签离
-                        </button>` :
-                        `<button class="btn btn-sm btn-danger" onclick="deleteVisitor(${visitor.id})">
-                            <i class="fas fa-trash"></i> 删除
-                        </button>`
-                    }
+                    <div class="table-actions">
+                        ${!hasLeft ? `
+                            <button class="btn btn-sm btn-warning" onclick="quickCheckout(${visitor.id})" title="签离">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-sm btn-danger" onclick="deleteVisitor(${visitor.id})" title="删除">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
                 </td>
             </tr>
         `;
@@ -383,21 +321,6 @@ function displayVisitors(visitors) {
     $('#visitors-table-container').html(tableHtml);
 }
 
-function displayCurrentVisitors(visitors) {
-    const select = $('#visitorSelect');
-    select.empty().append('<option value="">请选择访客</option>');
-
-    const currentVisitors = visitors.filter(v => !v.leave_time);
-    currentVisitors.forEach(visitor => {
-        const studentInfo = visitor.student_visited || {};
-        select.append(`
-            <option value="${visitor.id}">
-                ${visitor.visitor_name} - 被访: ${studentInfo.name || '未知'}
-            </option>
-        `);
-    });
-}
-
 function registerVisitor() {
     const visitorName = $('#visitorName').val();
     const visitorPhone = $('#visitorPhone').val();
@@ -407,7 +330,7 @@ function registerVisitor() {
     const remarks = $('#visitNotes').val();
 
     if (!visitorName || !visitorPhone || !studentVisitedId || !visitPurpose) {
-        showAlert('请填写所有必填字段', 'warning');
+        showToast('请填写所有必填字段', 'warning');
         return;
     }
 
@@ -424,87 +347,68 @@ function registerVisitor() {
         room_id: 1
     };
 
+    showLoading();
     $.ajax({
         url: '/api/visitors',
         method: 'POST',
         contentType: 'application/json',
         data: JSON.stringify(data),
         success: function(response) {
+            hideLoading();
+            $('#addVisitorModal').modal('hide');
             $('#visitorForm')[0].reset();
             updateCurrentTime();
-            showAlert('访客登记成功', 'success');
+            showToast('访客登记成功', 'success');
             loadVisitors();
             loadStatistics();
         },
         error: function(xhr) {
-            const response = xhr.responseJSON;
-            showAlert(response.error || '访客登记失败', 'danger');
-        }
-    });
-}
-
-function checkoutVisitor() {
-    const visitorId = $('#visitorSelect').val();
-    if (!visitorId) {
-        showAlert('请选择访客', 'warning');
-        return;
-    }
-
-    $.ajax({
-        url: `/api/visitors/${visitorId}/checkout`,
-        method: 'POST',
-        contentType: 'application/json',
-        data: '{}',
-        success: function(response) {
-            $('#visitorCheckoutForm')[0].reset();
-            updateCurrentTime();
-            showAlert('访客签离成功', 'success');
-            loadVisitors();
-            loadStatistics();
-        },
-        error: function(xhr) {
-            const response = xhr.responseJSON;
-            showAlert(response.error || '访客签离失败', 'danger');
+            hideLoading();
+            handleAjaxError(xhr, '访客登记失败');
         }
     });
 }
 
 function quickCheckout(visitorId) {
-    if (confirm('确定要为该访客办理签离吗？')) {
+    showConfirm('访客签离', '确定要为该访客办理签离吗？', function() {
+        showLoading();
         $.ajax({
             url: `/api/visitors/${visitorId}/checkout`,
             method: 'POST',
             contentType: 'application/json',
             data: '{}',
             success: function(response) {
-                showAlert('访客签离成功', 'success');
+                hideLoading();
+                showToast('访客签离成功', 'success');
                 loadVisitors();
                 loadStatistics();
             },
             error: function(xhr) {
-                const response = xhr.responseJSON;
-                showAlert(response.error || '访客签离失败', 'danger');
+                hideLoading();
+                handleAjaxError(xhr, '访客签离失败');
             }
         });
-    }
+    });
 }
 
 function deleteVisitor(visitorId) {
-    if (confirm('确定要删除这条访客记录吗？')) {
+    showConfirm('删除记录', '确定要删除这条访客记录吗？', function() {
+        showLoading();
         $.ajax({
             url: `/api/visitors/${visitorId}`,
             method: 'DELETE',
             success: function(response) {
-                showAlert('访客记录删除成功', 'success');
+                hideLoading();
+                showToast('访客记录删除成功', 'success');
                 loadVisitors();
                 loadStatistics();
             },
             error: function(xhr) {
-                const response = xhr.responseJSON;
-                showAlert(response.error || '删除失败', 'danger');
+                hideLoading();
+                handleAjaxError(xhr, '删除失败');
             }
         });
-    }
+    });
 }
 
 function formatDateTime(datetimeString) {
@@ -521,25 +425,12 @@ function formatDuration(start, end) {
     const diff = end - start;
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    
+
     if (hours > 0) {
         return `${hours}小时${minutes}分钟`;
     } else {
         return `${minutes}分钟`;
     }
-}
-
-function showAlert(message, type) {
-    const alertHtml = `
-        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
-            ${message}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    `;
-    $('#alert-container').html(alertHtml);
-    setTimeout(() => {
-        $('.alert').fadeOut();
-    }, 5000);
 }
 </script>
 {% endblock %}

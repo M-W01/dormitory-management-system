@@ -43,7 +43,7 @@ app.register_blueprint(admin_bp, url_prefix='/admin')
 # 默认路由 - 重定向到登录页面
 @app.route('/')
 def index():
-    return redirect(url_for('admin.login'))
+    return render_template('landing.html')
 
 # 初始化数据库
 db.init_app(app)
